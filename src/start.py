@@ -62,7 +62,7 @@ def install(key=None):
 
 if __name__=='__main__':
     parser=argparse.ArgumentParser(add_help=False)
-    parser.add_argument('--model',choices=['v4','qwen'])
+    parser.add_argument('--model',choices=list(bridge.PROFILES))
     opts,rest=parser.parse_known_args()
     sys.argv=sys.argv[:1]+rest
     try:install(opts.model)

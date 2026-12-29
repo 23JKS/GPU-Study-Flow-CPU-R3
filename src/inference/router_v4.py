@@ -145,7 +145,7 @@ def solve(cpu,job,d,context,checked=None,notes_only=False):
             txt,pick=numeric_reader.read(cpu,job,d,vals,budget=192,facts=e.get('derived',[]))
             if pick:
                 agent.record(job,'value_match','独立求值后匹配','模型未看到选项，返回数值与一个选项精确匹配。')
-                return flow.outcome(pick,txt,'V4 · 独立求值')
+                return flow.outcome(pick,txt,cpu.ACTIVE.upper()+' · 独立求值')
             job.cpu_calls[-1]['role']='value_probe'
             agent.record(job,'fallback','恢复快速版','独立计算没有唯一匹配，按完整题面和原检索资料重新直答。',False)
         if e.get('derived'):e=dict(e,original_facts=facts)
@@ -154,7 +154,7 @@ def solve(cpu,job,d,context,checked=None,notes_only=False):
             job.cpu_calls[-1]['role']='format_probe'
             answer,raw,stop=r2.constrained(cpu,job,d,context[:820])
             agent.record(job,'retry','选项格式校验','按实际选项范围重新生成，单选只能返回一个字母。')
-            return flow.outcome(answer,raw,'V4 · 受限选项',status=stop if answer else 'review')
+            return flow.outcome(answer,raw,cpu.ACTIVE.upper()+' · 受限选项',status=stop if answer else 'review')
         return final
     decision=adaptive.classify(d)
     if not decision.think:
@@ -164,4 +164,4 @@ def solve(cpu,job,d,context,checked=None,notes_only=False):
     if decision.task=='fill' and not domain.cann(d['stem']):evidence=''
     messages=adaptive.instruction(decision,d,facts,hints,evidence,False)
     raw,status=adaptive_decode.generate(cpu,job,messages,decision,None)
-    return flow.outcome('',raw,'V4 · '+decision.mode,status=status if raw else 'review')
+    return flow.outcome('',raw,cpu.ACTIVE.upper()+' · '+decision.mode,status=status if raw else 'review')

@@ -12,6 +12,11 @@ PROFILES={
     'qwen':('Qwen3.5-9B','router_qwen','你是 GPU 架构与并行编程的助教。遵守题设条件。')
 }
 MANIFEST={k:json.loads((BASE/'deploy/manifests'/(k+'-parts.json')).read_text('utf8')) for k in PROFILES}
+# This installation may have V4, V7, Qwen, or any combination of them.
+v7_index=BASE/'deploy/manifests/v7-parts.json'
+if v7_index.is_file():
+    PROFILES['v7']=('Nanbeige4.2-3B · V7', 'router_v4', PROFILES['v4'][2])
+    MANIFEST['v7']=json.loads(v7_index.read_text('utf8'))
 STATE=BASE/'.state'/'model.txt'
 ACTIVE=None
 WEIGHTS=None
@@ -122,6 +127,9 @@ def generate(job,messages,tools=()):
        input_tokens=last.get('tokens_evaluated',times.get('prompt_n',0)),output_limit=cap,reason_limit=0,
        generated=last.get('tokens_predicted',times.get('predicted_n',0)),timings=times,
        elapsed=round(time.monotonic()-start,3)))
+    # Keep only the latest public prompt in this job. A short answer can be
+    # explained as the next turn, reusing llama.cpp's cached prompt prefix.
+    job.answer_messages = messages
     return text,status
 
 def default_solve(job,d,context,checked=None,notes_only=False,prechecked=None):

@@ -326,6 +326,12 @@ def run(data, job):
     job.checkpoint(
         2, terms + "\n" + ("；".join(d["assumptions"]) or "使用题面约定"), q=d["q"], keywords=keywords
     )
+    if nb and mode != "rules" and route == "auto":
+        import program_check, r3_review
+        simulate = not p and program_check.requested(d["q"], sh)
+        if data.get("workflow") == "calculate" or simulate:
+            job.manual_calculation = True
+            return r3_review.calculate(job, d, simulate)
     card = et.match(stem, sh)
     direct = base = sheet = None
     rounding = r"截断取|向[上下](?:舍入|取整)|有效数字|不舍入"
@@ -403,6 +409,7 @@ def run(data, job):
         **({"notes": notes} if mode != "rules" else {}),
         keywords=keywords,
     )
+    job.review_context = notes
     job.phase(5, "检查工具条件、参数来源与精度")
     method = "课程规则" if mode == "rules" or route == "tools" else "课程推理与选项核对"
     if route == "notes":
@@ -513,6 +520,17 @@ def local_answer(data, job):
     job.check()
     if not data.get("explain"):
         d = job.parsed
+        if (job.chain.last == "nanbeige" and data.get("mode") != "rules"
+                and data.get("route") != "tools" and not data.get("continue")):
+            import cpu_engine, explanation, r3_review
+            verification = data.get("verifyNumerical", cpu_engine.ACTIVE == "v7")
+            if (cpu_engine.ACTIVE in ("v4", "v7") and verification is True and d.get("_auto_route")
+                    and not getattr(job, "manual_calculation", False)):
+                job.original_decision = dict(pick=result["pick"], status=result["status"],
+                    route=result["route"], seconds=round(time.monotonic()-job.started, 2))
+                result = r3_review.review(job, d, result)
+            result = explanation.complete(job, d, result)
+            job.check()
         fields = {"proof": result["proof"]}
         if d["p"]:
             fields["pick"] = result["pick"]

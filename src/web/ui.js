@@ -25,7 +25,6 @@ let snapshots = {},
   selected = 0,
   paused = false,
   pending = 0,
-  following = false,
   busyEdit = false;
 let parsedOptions = [],
   payload = {},
@@ -103,14 +102,16 @@ function counts() {
   $('count').textContent = q.value.length + ' 字';
   $('sCount').textContent = sh.value.trim() ? sh.value.length + ' 字' : '可选';
   if (previous && !active && lastInput !== JSON.stringify(input())) {
-    $('expand').hidden = $('more').hidden = true;
+    $('more').hidden = true;
     $('status').textContent = '上次解答 · 输入已变更';
   }
 }
-q.oninput = sh.oninput = $('mode').onchange = $('defaults').onchange = counts;
+q.oninput = sh.oninput = $('defaults').onchange = $('numerical').onchange = counts;
+$('mode').onchange = () => { counts(); controls(); };
 function controls() {
   $('review').disabled = !!active;
-  $('pause').disabled = !active || following || busyEdit;
+  $('numerical').disabled = !!active || switching || $('mode').value !== 'auto';
+  $('pause').disabled = !active || busyEdit;
   $('pause').textContent = paused ? '继续' : '暂停';
   $('advance').disabled = $('auto').disabled = busyEdit || Boolean(active && !paused);
   $('auto').hidden = !active;
@@ -132,6 +133,7 @@ function controls() {
   $('backend').disabled = busy || !info || stopped;
   for (const id of [
     'solve',
+    'calculate',
     'clear',
     'pick',
     'mode',
@@ -143,9 +145,9 @@ function controls() {
     'kernel',
     'concept',
     'resume',
-    'explain',
   ])
     $(id).disabled = busy;
+  $('calculate').disabled = busy || $('mode').value === 'rules';
   $('stop').disabled = !active;
   q.readOnly = sh.readOnly = busy;
 }
@@ -177,8 +179,8 @@ function reset() {
   $('timing').textContent = '单任务 · 等待开始';
   $('status').textContent = '等待输入';
   $('proof').textContent = '提交题目后，这里会显示结论与依据。可以在生成中随时停止，已生成的内容会保留。';
-  $('extra').textContent = '';
-  $('expand').hidden = $('verdict').hidden = $('copy').hidden = $('more').hidden = true;
+  $('proofLabel').hidden = true;
+  $('verdict').hidden = $('copy').hidden = $('more').hidden = true;
   $('facts').textContent = '处理后可查看题目解析结果。';
   $('sources').textContent = '暂无知识依据。';
 }
@@ -219,16 +221,23 @@ function showProof(result) {
   }));
 }
 let refIds = new Set();
-function routeEvent(e, explain) {
+function routeEvent(e) {
   if (e.event === 'provider') return true;
-  if (e.event === 'replace') {
-    if (explain) {
-      $('extra').textContent = e.text;
-    } else {
-      txt = continuation + e.text;
-      $('proof').textContent = txt;
-      $('copy').hidden = !txt;
+  if (e.event === 'calculation') {
+    if (payload.workflow === 'calculate') {
+      $('status').textContent = '已完成独立求值，模型正在核对';
+      $('verdict').hidden = false;
+      $('verdict').textContent = '初算　' + e.value;
+      $('proofLabel').textContent = '计算记录';
+      $('proofLabel').hidden = false;
+      $('proof').textContent = e.proof;
     }
+    return true;
+  }
+  if (e.event === 'replace') {
+    txt = continuation + e.text;
+    $('proof').textContent = txt;
+    $('copy').hidden = !txt;
     return true;
   }
   return false;
@@ -277,7 +286,7 @@ function showComparison(result) {
   if (stepSix && stepSix !== result.proof.trim() && stepSix !== result.value) parts.push(stepSix);
   $('inference').textContent = parts.join('\n');
   $('inferenceLabel').textContent = manual && !parts.length ? '修订说明' : '推论结果';
-  $('inferenceRow').hidden = !parts.length && !result.proof;
+  $('inferenceRow').hidden = !parts.length;
   $('verdict').hidden = true;
   $('comparison').hidden = false;
 }
@@ -292,8 +301,8 @@ function copyAnswer() {
   const proof = $('proof').textContent;
   return [
     '所选项　' + lines.join('\n'),
-    (inference || proof) && $('inferenceLabel').textContent + '　' + (inference || proof),
-    inference && proof,
+    inference && $('inferenceLabel').textContent + '　' + inference,
+    proof && $('proofLabel').textContent + '　' + proof,
   ].filter(Boolean).join('\n');
 }
 
@@ -357,8 +366,8 @@ function event(e) {
     }
   } else if (e.event === 'stage') {
     current = e.step;
-    stage(e.step, steps[e.step - 1][1]);
-    $('status').textContent = '处理中 · ' + steps[e.step - 1][0];
+    stage(e.step, e.detail || steps[e.step - 1][1]);
+    $('status').textContent = '处理中 · ' + (e.detail || steps[e.step - 1][0]);
   } else if (e.event === 'delta') {
     txt += e.text;
     $('proof').append(document.createTextNode(e.text));
@@ -371,8 +380,10 @@ function event(e) {
     trace.hidden = false;
     trace.textContent += (trace.textContent ? '  ·  ' : '') + e.label + (e.ok ? '' : '（未完成）');
     $('status').textContent = e.label + ' · ' + (e.ok ? '已完成' : '待核对');
+  } else if (e.event === 'explaining') {
+    $('status').textContent = '正在生成解析';
   } else if (e.event === 'model_progress') {
-    $('status').textContent = (info?.active === 'qwen' ? 'Qwen · ' : 'Nanbeige · ') + (e.thinking ? '独立推导' : e.planning ? '选择工具' : '生成解答') +
+    $('status').textContent = (info?.active === 'qwen' ? 'Qwen · ' : 'Nanbeige · ') + (e.thinking ? '独立推导' : e.planning ? '选择工具' : '生成答案与解析') +
       (e.budget ? ' · ' + e.tokens + ' / ' + e.budget + ' tokens' : e.tokens ? ' · ' + e.tokens + ' tokens' : '');
   } else if (e.event === 'cancelled') {
     hideInspector();
@@ -383,7 +394,6 @@ function event(e) {
     throw new Error(e.error);
   } else if (e.event === 'result') {
     const r = e;
-    $('expand').hidden = !(r.status === 'done' && previous.mode !== 'rules');
     let label = { limit: '已截断 · 上下文已满', interrupted: '回答中断', review: '待核对', done: '完成' }[
       r.status
     ];
@@ -393,7 +403,9 @@ function event(e) {
     $('verdict').textContent = head;
     showProof(r);
     showComparison(r);
-    $('extra').textContent = '';
+    $('proofLabel').hidden = !r.proof;
+    $('proofLabel').textContent = r.pick || r.value ? '解析' : '解答与依据';
+    if (r.explanation_status && r.explanation_status !== 'done') finish('已保留答案 · 解析未完成', true);
     $('answer').scrollTop = 0;
     txt = r.proof;
     $('copy').hidden = false;
@@ -405,8 +417,9 @@ const input = () => ({
   shared: sh.value,
   mode: $('mode').value,
   defaults: $('defaults').checked,
+  verifyNumerical: $('numerical').checked && $('mode').value === 'auto',
 });
-async function run(resume = false, explain = false, settings = {}) {
+async function run(resume = false, settings = {}) {
   if (active || ocrBusy || switching) return;
   if (!q.value.trim()) {
     showError('先输入一道题，或点击上面的示例。');
@@ -421,38 +434,28 @@ async function run(resume = false, explain = false, settings = {}) {
   continuation = prefix;
   const kept = resume ? Object.values(snapshots).filter((e) => e.step < 6) : [];
   if (resume && snapshots[4]?.fields.notes) settings.notes = snapshots[4].fields.notes;
-  const locked = explain ? $('verdict').textContent + '\n' + $('proof').textContent : '';
-  if (!explain) {
-    reset();
-    for (const snap of kept) saveStep(snap);
-    refIds = new Set();
-  } else {
-    $('extra').textContent = '';
-    showError('');
-  }
+  reset();
+  for (const snap of kept) saveStep(snap);
+  refIds = new Set();
   previous = input();
   lastInput = JSON.stringify(previous);
-  following = explain;
-  if (!explain) payload = { ...previous, review: !resume && $('review').checked, ...settings };
+  payload = { ...previous, review: !resume && $('review').checked, ...settings };
   active = crypto.randomUUID();
   controls();
-  if (!explain) {
-    txt = prefix;
-    $('proof').textContent = txt;
-  }
+  txt = prefix;
+  $('proof').textContent = txt;
   $('status').textContent = '正在准备';
   const started = performance.now(),
     tick = () => ($('timing').textContent = ((performance.now() - started) / 1000).toFixed(1) + ' 秒');
   timer = setInterval(tick, 150);
   try {
     const response = await post('/solve', {
-      ...(explain ? previous : payload),
+      ...payload,
       id: active,
       provider: previous.mode === 'rules' ? 'local' : info.preferred,
       useSettings: true,
       backend: info?.active,
       continue: prefix,
-      explain: locked,
     });
     let buffer = '',
       done = false;
@@ -466,15 +469,8 @@ async function run(resume = false, explain = false, settings = {}) {
       for (const line of lines) {
         if (!line) continue;
         const e = JSON.parse(line);
-        if (routeEvent(e, explain)) continue;
-        if (!explain) event(e);
-        else if (e.event === 'delta') $('extra').append(document.createTextNode(e.text));
-        else if (e.event === 'result') {
-          if (e.proof) $('extra').textContent = e.proof;
-          $('status').textContent = e.status === 'done' ? '已补充解释' : '解释未完成';
-        } else if (e.event === 'cancelled') $('status').textContent = '解释已停止';
-        else if (e.event === 'error') throw new Error(e.error);
-        else if (e.event === 'stage') $('status').textContent = '正在补充解释';
+        if (routeEvent(e)) continue;
+        event(e);
         if (['result', 'cancelled'].includes(e.event)) done = true;
       }
     }
@@ -483,10 +479,10 @@ async function run(resume = false, explain = false, settings = {}) {
     pendingRefresh = true;
     showError(err.message);
     finish('未完成', true);
-    if (txt && !explain) $('more').hidden = false;
+    if (txt) $('more').hidden = false;
   } finally {
     active = '';
-    paused = following = false;
+    paused = false;
     clearInterval(timer);
     tick();
     controls();
@@ -499,8 +495,8 @@ async function run(resume = false, explain = false, settings = {}) {
     }
   }
 }
-$('explain').onclick = () => run(false, true);
 $('solve').onclick = () => run();
+$('calculate').onclick = () => run(false, {workflow: 'calculate'});
 $('resume').onclick = () => run(true);
 $('stop').onclick = async () => {
   const id = active;
@@ -618,6 +614,12 @@ function displayPolicy() {
       picker.add(opt);
     }
     picker.value = info.active;
+    const numerical = $('numerical');
+    $('numericalOption').hidden = info.active === 'qwen';
+    if (numerical.dataset.backend !== info.active) {
+      numerical.dataset.backend = info.active;
+      numerical.checked = info.active === 'v7';
+    }
     const ready = info.backends.every(item => item.installed);
     $('privacy').textContent = ready ? '本机推理与检索，切换模型时保留题面。' : '使用 Setup.cmd 可安装另一个模型。';
   }
@@ -728,7 +730,7 @@ async function control(action) {
   if (!reply.active && id === active && action !== 'pause') throw Error('任务已经结束，请从流程中查看结果。');
 }
 $('pause').onclick = async () => {
-  if (!active || following || busyEdit) return;
+  if (!active || busyEdit) return;
   if (paused) {
     if (!$('inspector').hidden) return applyStep(false);
     try {
@@ -784,7 +786,7 @@ $('dismiss').onclick = () => {
   hideInspector();
 };
 function inspect(n, force = false) {
-  if ((busyEdit && !force) || following) return;
+  if (busyEdit && !force) return;
   if (!force && !mayLeave()) return;
   if (!force && n === selected && !$('inspector').hidden) {
     hideInspector();
@@ -907,7 +909,7 @@ async function applyStep(all) {
       await stopAndWait();
       txt = changes.draft;
       busyEdit = false;
-      run(true, false, { review: !all, after: 6, editedPrefix: true });
+      run(true, { review: !all, after: 6, editedPrefix: true });
       return;
     }
     if (n >= 6) {
@@ -968,7 +970,7 @@ async function applyStep(all) {
     $('materials').open = !!sh.value;
     counts();
     busyEdit = false;
-    run(false, false, settings);
+    run(false, {workflow: payload.workflow, ...settings});
   } catch (err) {
     $('editError').textContent = err.message;
     $('editError').hidden = false;

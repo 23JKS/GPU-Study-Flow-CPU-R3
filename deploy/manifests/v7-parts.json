@@ -1,0 +1,243 @@
+{
+  "repo": "23JKS/GPU-Study-Flow-CPU-R3",
+  "tag": "nanbeige-v7-q4",
+  "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf",
+  "size": 2574811136,
+  "sha256": "49212fd2771b47eb122d9b8e134258574a22a0f8a34e1da0d014dc4314987953",
+  "parts": [
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.001",
+      "start": 0,
+      "size": 67108864,
+      "sha256": "f7488979bb061c8b1e6dd267946427c9f5754cc1e91a149d39da592c93bd759b"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.002",
+      "start": 67108864,
+      "size": 67108864,
+      "sha256": "673fd3b1d17b3332c32532ac33d44634d68274d33cb34e092983acea92a2ded8"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.003",
+      "start": 134217728,
+      "size": 67108864,
+      "sha256": "f9dbe1ae1c432f6153a203477e073be88d50aa8bd007149c81c34a52b98ce28b"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.004",
+      "start": 201326592,
+      "size": 67108864,
+      "sha256": "f40c344d0332cbc19744a7a10986f9bca83e743eb9c25afe4dba15172323b174"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.005",
+      "start": 268435456,
+      "size": 67108864,
+      "sha256": "8a8a7e9fb987db6d1ff063079024b4e99ef973a5367cf0e64277ca84d37f7550"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.006",
+      "start": 335544320,
+      "size": 67108864,
+      "sha256": "cd97bd3eca074f6f319f4c314911a3548fde4bb1d78683098c0f1ce6a1f4faa0"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.007",
+      "start": 402653184,
+      "size": 67108864,
+      "sha256": "1417ff5856390dc4f37c688a37cc099d7ea7b7954bb211cd525cc9b737b91be5"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.008",
+      "start": 469762048,
+      "size": 67108864,
+      "sha256": "0c6a3020297ffd415633c318f04a83706931e5d690d712c4419f045bd43e2ae8"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.009",
+      "start": 536870912,
+      "size": 67108864,
+      "sha256": "0a252de953ee4072c593f2ed7f9f9ee8df3caf7713a9f83363f4c92ed0d7c98c"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.010",
+      "start": 603979776,
+      "size": 67108864,
+      "sha256": "25f465936b2a8dbbb63caac218c4ebef51bd4f6f2c8ea1a1e141d95f39dcedba"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.011",
+      "start": 671088640,
+      "size": 67108864,
+      "sha256": "52810585635151b2c6286fef5c166951c10c780fd64056ee2eab1da09f287aad"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.012",
+      "start": 738197504,
+      "size": 67108864,
+      "sha256": "d6d5543acbe1eab0ab3d3431b26c3f0dfbe037cf2d635ee5c770a7e2e939cf77"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.013",
+      "start": 805306368,
+      "size": 67108864,
+      "sha256": "f9f86e2958251223f190683c51da5ba3146962f28bc88c1ee91f9b7e0f9b7ad4"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.014",
+      "start": 872415232,
+      "size": 67108864,
+      "sha256": "0ce45d21de7ab446a891209f613050791fd3037c49501b004f5b266bf335c193"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.015",
+      "start": 939524096,
+      "size": 67108864,
+      "sha256": "8c7daf9200e47e1ebfdd11e1dfc734e126b61e27db69c730ab5e79cfdad418ca"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.016",
+      "start": 1006632960,
+      "size": 67108864,
+      "sha256": "e27b7530961ebe9d433602e82ef7e1326c399b86cc91ceca709b8b92b388765c"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.017",
+      "start": 1073741824,
+      "size": 67108864,
+      "sha256": "2f2ce2ad789cc34eea9d41f0dc91f38eb676130b336375b4e3e4028afa832f3f"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.018",
+      "start": 1140850688,
+      "size": 67108864,
+      "sha256": "0f7c5ee21d6ab526647ff12c36acd3f3d4278cb0c562d84e4578ef5dfe93e5d0"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.019",
+      "start": 1207959552,
+      "size": 67108864,
+      "sha256": "fa10512f7e13202d21cb5c89890b8a3ffb7d8c3e108afcafe2dd5710c9c118c2"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.020",
+      "start": 1275068416,
+      "size": 67108864,
+      "sha256": "e6c3ba70e5aa604e2dfde314f07d5869d6066e5b979e8905804671408354281d"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.021",
+      "start": 1342177280,
+      "size": 67108864,
+      "sha256": "e7fed0bbc630c3e325304c37d296f198227dc45619ac450bd2a26e715d1a8f21"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.022",
+      "start": 1409286144,
+      "size": 67108864,
+      "sha256": "b624645b000dd1adcc7fcc6da9ee069724af76db4fcd207cb70aea93a534a26e"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.023",
+      "start": 1476395008,
+      "size": 67108864,
+      "sha256": "0b27b227e32302e10ab08644ca995d7ebfa8e38720e7cea731362d7e6c27cc5f"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.024",
+      "start": 1543503872,
+      "size": 67108864,
+      "sha256": "1040a0e7d52b98b254b120044e6eecd238756f9179fd6ab85b5f800bd9b2e702"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.025",
+      "start": 1610612736,
+      "size": 67108864,
+      "sha256": "d62b2f15967f5ea4ecd71fcf694e7d1b359963eb3949a7abb3d14807613fc120"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.026",
+      "start": 1677721600,
+      "size": 67108864,
+      "sha256": "9ae60bd25e2247538b1c1be03ed8f9b264a90a008d1be31daa5039865171c675"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.027",
+      "start": 1744830464,
+      "size": 67108864,
+      "sha256": "62bb5203f693e0d42a5c8d3d28857a6666098ba7747a7baedc77e7435c97c1a0"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.028",
+      "start": 1811939328,
+      "size": 67108864,
+      "sha256": "5dee75dbee64c9cda2b2966fe334cc2862fa3af89304e1eab0b8d1cd28137919"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.029",
+      "start": 1879048192,
+      "size": 67108864,
+      "sha256": "a94928be484525fd6bc3eb64f32bc46ad0ffc9e7443e2da0bd20392fea476a03"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.030",
+      "start": 1946157056,
+      "size": 67108864,
+      "sha256": "5c097b078f2b79eb27ea20bb304a97d62a00e8295eb9ff96d82d176fb2d93610"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.031",
+      "start": 2013265920,
+      "size": 67108864,
+      "sha256": "f96677781d3c6e86822d1441ceb371f7fa87ce6d37e7aa8b302f7e5013f2ef0d"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.032",
+      "start": 2080374784,
+      "size": 67108864,
+      "sha256": "92e6401cfc996f9b30ede734ccc3b2e9053ae14ebf36291258a1d27c6136318f"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.033",
+      "start": 2147483648,
+      "size": 67108864,
+      "sha256": "0e37588570ff543587076b3d6f003e27e518cf290ca7a2a8b3b84c1753a50322"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.034",
+      "start": 2214592512,
+      "size": 67108864,
+      "sha256": "5eeb223caf1f0e54a326c9f818465b79d6507bc1d40b267a03f2eaacff3472e4"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.035",
+      "start": 2281701376,
+      "size": 67108864,
+      "sha256": "ddb0000dd228b934bea8e4b07597639b4cdc25658d06412d2b3a597e12c38ede"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.036",
+      "start": 2348810240,
+      "size": 67108864,
+      "sha256": "b068dbe769340b20ed27d1bb10d705610724fb595e43f106319c21c03ab6a36e"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.037",
+      "start": 2415919104,
+      "size": 67108864,
+      "sha256": "60da7ad364c3bd127e9ecf7ffeeff7fe37da2c7ee2333b59d1caba15d11ae484"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.038",
+      "start": 2483027968,
+      "size": 67108864,
+      "sha256": "37a8f365991ed95dd2ebc4d4ff61651551dcca89c03232bc5772680fde5ef68d"
+    },
+    {
+      "name": "Nanbeige4.2-3B-GPU-V7-Q4_K_M.gguf.039",
+      "start": 2550136832,
+      "size": 24674304,
+      "sha256": "8dc9ff0129a11a370f3dda51a7192cce0c376d34f11b8c000082301f709d5535"
+    }
+  ]
+}

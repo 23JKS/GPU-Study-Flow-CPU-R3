@@ -101,7 +101,7 @@ class Handler(BaseHTTPRequestHandler):
             with guard:
                 info["activity"] = last_activity
             import cpu_engine as cpu
-            info.update(nanbeigeLoaded=cpu.ACTIVE=='v4' and cpu.loaded(),loaded=cpu.loaded(),
+            info.update(nanbeigeLoaded=cpu.ACTIVE in ('v4','v7') and cpu.loaded(),loaded=cpu.loaded(),
                         qwenInstalled=cpu.available('qwen'),localInstalled=cpu.installed(),
                         model=cpu.MODEL,backend="cpu",context=cpu.CONTEXT,weights=nanbeige.ADAPTER_PATH)
             return self.reply(info)

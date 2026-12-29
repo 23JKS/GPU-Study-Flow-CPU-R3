@@ -96,14 +96,16 @@
               <option value="model">优先模型直答</option>
               <option value="rules">仅规则验算</option></select
             ><label class="check"><input id="defaults" type="checkbox" checked />课程约定</label>
+            <label class="check" id="numericalOption" title="自动模式下由本机模型复核工具结果，并对数值选项独立核算。可能增加用时。"
+              ><input type="checkbox" id="numerical" />数值复核</label>
             <label class="check review" title="每步完成后暂停，可修改并继续"
               ><input type="checkbox" id="review" />逐步确认 <small>每步完成后暂停，可改后继续</small></label
             >
           </div>
           <small id="notice">默认保留两位小数，掩码左端为线程 0。题目明确约定优先。</small>
           <div class="actions">
-            <button class="primary" id="solve">开始解题 <kbd>Ctrl ↵</kbd></button
-            ><button id="pause" disabled>暂停</button><button id="stop" disabled>停止生成</button>
+            <button class="primary" id="solve">开始答题 <kbd>Ctrl ↵</kbd></button
+            ><button id="calculate" title="先让模型读题干并选择计算工具，再对照选项。">计算题</button><button id="pause" disabled>暂停</button><button id="stop" disabled>停止生成</button>
           </div>
           <div id="error" role="alert" hidden></div>
         </div>
@@ -117,7 +119,6 @@
           <div class="row">
             <strong id="status" aria-live="polite">等待输入</strong>
             <div class="line answer-tools">
-              <div id="expand" hidden><button class="quiet" id="explain">补充解释</button></div>
               <button class="quiet" id="copy" hidden>复制解答</button>
             </div>
           </div>
@@ -137,8 +138,8 @@
               <div id="inference"></div>
             </div>
           </section>
+          <div class="proof-label" id="proofLabel" hidden>解析</div>
           <div id="proof">提交题目后，这里会显示结论与依据。可以在生成中随时停止，已生成的内容会保留。</div>
-          <div id="extra"></div>
           <div id="more" hidden><button id="resume">继续生成</button></div>
         </div>
         <section class="card tracker">

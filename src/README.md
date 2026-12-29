@@ -6,7 +6,7 @@
 | --- | --- |
 | [web/](web/) | 工作台页面、后端选择、请求处理与本机 OCR |
 | [flow/](flow/) | 题面解析、流程控制、任务暂停和答案校验 |
-| [inference/](inference/) | llama.cpp CPU 引擎、两个模型的路由策略和生成预算 |
+| [inference/](inference/) | llama.cpp CPU 引擎、模型路由策略和生成预算 |
 | [retrieval/](retrieval/) | 本地向量服务、关键词检索、排名融合和段落筛选 |
 | [calculators/](calculators/) | 线程、分支、存储、资源上限、矩阵和卷积等计算 |
 | [course/](course/) | 课程规则、术语与方法卡 |
@@ -14,8 +14,15 @@
 ### 一道题的处理过程
 
 1. [流程控制](flow/flow.py) 解析公共材料、题干和选项。
-2. [Qwen 路由](inference/router_qwen.py) 或 [V4 路由](inference/router_v4.py) 检查本机工具。条件充足时返回计算结果。
+2. [Qwen 路由](inference/router_qwen.py) 或 [Nanbeige 路由](inference/router_v4.py) 检查本机工具。条件充足时返回计算结果。
 3. 需要资料时，从 [知识库](../knowledge/) 检索，在原始题面和补充证据基础上解题。
-4. [本地引擎](inference/cpu_engine.py) 只加载当前选择的生成模型。工作台校验最终答案，展示选项、计算记录和参考资料。
+4. [本地解析](inference/explanation.py) 检查已有解答。缺少依据时，当前本地模型在同一任务中生成说明。已有计算过程直接展示。
+5. [本地引擎](inference/cpu_engine.py) 只加载当前选择的生成模型。工作台校验最终答案，展示选项、计算记录和参考资料。
+
+### Nanbeige 的数值复核
+
+V4 默认关闭，V7 默认开启。启用时先保留 R3 的初次判断。程序直接验算的选择题交给本地模型确认。普通概念题保留首次选择。数值单选可以让模型单独选择工具并填写实参。对于带轴标签的维度、常量网格、显式数值向量等，系统会把可识别的带类型实参提供给模型。自动采用复核结果需要题面数据支持、数值唯一对应一个选项、模型再次确认。程序只能检查部分参数，不能证明模型理解正确。满足这些条件仍可能选错目标量。
+
+点“计算题”会单独走 [模型选工具](inference/tool_planner.py) 和 [核对流程](inference/r3_review.py)，把选项留到初算之后。可用算式和工具见 [受限算式解释器](calculators/callable_tools.py)，用户提供的模拟输入交给 [CUDA 教学模拟器](calculators/cuda_sim.py)。本地工具不执行用户粘贴的任意 Python 或系统命令。
 
 工作台使用回环地址，在线推理后端已移除。切换模型时不能有进行中的任务。

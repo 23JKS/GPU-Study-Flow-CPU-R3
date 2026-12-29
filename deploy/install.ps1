@@ -1,6 +1,6 @@
 #requires -version 5.1
 param(
-    [ValidateSet('Both','V4','Qwen','Runtime','Embedding')][string]$Models,
+    [ValidateSet('Both','V4','V7','Qwen','Runtime','Embedding')][string]$Models,
     [string]$ImportFrom,
     [switch]$Offline
 )
@@ -50,7 +50,7 @@ function Get-GitHubResponse([string]$Path,[string]$Accept) {
         if ($code -eq 200) { return $response }
         $next = $response.Headers.Location
         $response.Dispose()
-        if (($code -notin @(301,302,303,307,308)) -or !$next) { throw "GitHub HTTP $code. Check private Release access." }
+        if (($code -notin @(301,302,303,307,308)) -or !$next) { throw "GitHub HTTP $code. Check Release access." }
         $uri = [uri]::new($uri,$next)
         if ($uri.Scheme -ne 'https' -or $uri.Host -notmatch '(^|\.)(githubusercontent\.com|github\.com)$') { throw 'Unexpected asset host.' }
     }
@@ -58,9 +58,25 @@ function Get-GitHubResponse([string]$Path,[string]$Accept) {
 }
 function Get-Assets($Index) {
     if ($Index.repo -ne $Repo) { throw 'Unexpected release owner' }
-    $path = "/repos/$Repo/releases/$($Index.release)/assets?per_page=100"
+    # Old manifests pin a release ID. A new version can be packaged by tag
+    # before GitHub assigns its ID. All part hashes are still checked locally.
+    $releaseId = 0L
+    if ($Index.PSObject.Properties['release']) { $releaseId = [long]$Index.release }
+    if ($releaseId -le 0 -and $Index.tag -notmatch '^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,126}$') {
+        throw 'Invalid release tag.'
+    }
     for ($attempt=0; $attempt -lt 5; $attempt++) {
         try {
+            if ($releaseId -le 0) {
+                $response = Get-GitHubResponse "/repos/$Repo/releases/tags/$($Index.tag)" 'application/vnd.github+json'
+                try { $releaseInfo = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json }
+                finally { $response.Dispose() }
+                if ($releaseInfo.tag_name -cne $Index.tag -or $releaseInfo.draft -or [long]$releaseInfo.id -le 0) {
+                    throw 'Release tag is not available.'
+                }
+                $releaseId = [long]$releaseInfo.id
+            }
+            $path = "/repos/$Repo/releases/$releaseId/assets?per_page=100"
             $response = Get-GitHubResponse $path 'application/vnd.github+json'
             try { $assets = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json }
             finally { $response.Dispose() }
@@ -70,7 +86,7 @@ function Get-Assets($Index) {
             }
             return $map
         } catch {
-            if ($Offline -or $attempt -eq 4) { throw 'Cannot list private Release files. Check GitHub login and connection.' }
+            if ($Offline -or $attempt -eq 4) { throw 'Cannot list Release files. Check the version, GitHub login and connection.' }
             Start-Sleep -Seconds (3+3*$attempt)
         }
     }
@@ -196,12 +212,13 @@ try {
     if (![Environment]::Is64BitOperatingSystem) {throw 'Windows x64 required.'}
     if (!$Models) {
         Write-Host 'GPU Study Flow | Windows CPU | Select models'
-        Write-Host '1. Both (about 9 GB of downloads)'
+        Write-Host '1. Nanbeige V4 + Qwen (about 9 GB of downloads)'
         Write-Host '2. Nanbeige V4 only (about 3.3 GB)'
         Write-Host '3. Qwen3.5-9B only (about 6.4 GB)'
         Write-Host '4. Runtime and embedding only (no answer model)'
-        $choice=Read-Host 'Choose 1, 2, 3 or 4 (default 1)'
-        $Models=switch ($choice) { '2' {'V4'} '3' {'Qwen'} '4' {'Embedding'} '1' {'Both'} '' {'Both'} default {throw 'Invalid choice'} }
+        Write-Host '5. Nanbeige V7 with runtime and embedding (about 3.3 GB)'
+        $choice=Read-Host 'Choose 1, 2, 3, 4 or 5 (default 1)'
+        $Models=switch ($choice) { '2' {'V4'} '3' {'Qwen'} '4' {'Embedding'} '5' {'V7'} '1' {'Both'} '' {'Both'} default {throw 'Invalid choice'} }
     }
     if ($ImportFrom) { $ImportFrom=(Resolve-Path -LiteralPath $ImportFrom).Path }
     Install-Runtime
@@ -209,8 +226,9 @@ try {
         $mod=Join-Path $Root 'models'
         $null=Install-Artifact 'embedding' (Join-Path $mod 'embeddings')
         if ($Models -in @('Both','V4')) { $null=Install-Artifact 'v4' $mod }
+        if ($Models -eq 'V7') { $null=Install-Artifact 'v7' $mod }
         if ($Models -in @('Both','Qwen')) { $null=Install-Artifact 'qwen' $mod }
-        if ($Models -eq 'Embedding') { Write-Host 'Embedding ready. Install V4 or Qwen to answer questions.' }
+        if ($Models -eq 'Embedding') { Write-Host 'Embedding ready. Install V4, V7 or Qwen to answer questions.' }
         else { Write-Host 'Ready. Start the offline workbench using Start-CPU.cmd.' }
     }
 } finally {
