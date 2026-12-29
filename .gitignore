@@ -1,4 +1,7 @@
 /models/
+/data/
+/workbench/enhanced/cann.json
+/workbench/enhanced/scope.json
 /python/
 /.import/
 /.state/

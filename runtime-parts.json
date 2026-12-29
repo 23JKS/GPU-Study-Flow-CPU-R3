@@ -1,0 +1,16 @@
+{
+  "repo": "23JKS/GPU-Study-Flow-CPU-R3",
+  "release": 502121792,
+  "tag": "offline-kit-r3",
+  "name": "runtime-win-x64.zip",
+  "size": 63856334,
+  "sha256": "89203ef51127e54219855ecd2816cd18368d202009b75402f5039df1710c8f16",
+  "parts": [
+    {
+      "name": "runtime-win-x64.zip.001",
+      "start": 0,
+      "size": 63856334,
+      "sha256": "89203ef51127e54219855ecd2816cd18368d202009b75402f5039df1710c8f16"
+    }
+  ]
+}

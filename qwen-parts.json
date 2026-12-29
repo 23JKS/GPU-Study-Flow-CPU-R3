@@ -1,0 +1,520 @@
+{
+  "repo": "23JKS/GPU-Study-Flow-CPU-R3",
+  "release": 502121725,
+  "tag": "qwen35-9b-q4",
+  "name": "Qwen3.5-9B-Q4_K_M.gguf",
+  "size": 5680522464,
+  "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+  "parts": [
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.001",
+      "start": 0,
+      "size": 67108864,
+      "sha256": "07fed135b8fe604961401bf90b64918400c24799a29bca7a155ac899e2039fe9"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.002",
+      "start": 67108864,
+      "size": 67108864,
+      "sha256": "9668bb787fd25df69e9f657f85ea199e6c481b40c45a98712357127e85b09ed6"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.003",
+      "start": 134217728,
+      "size": 67108864,
+      "sha256": "cc525c96165d853c532345da76c505bb1d85ea9fe9ec2e875757f248d08c9ea6"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.004",
+      "start": 201326592,
+      "size": 67108864,
+      "sha256": "efa4cb156ecae3ca20a55b4ffa3bc56dd27e10fcedf4d2e64597a52ae5dad4c9"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.005",
+      "start": 268435456,
+      "size": 67108864,
+      "sha256": "c67ea06475e927714edbaba750def05d88a5f5b3e054bbe1ee69db304ad2462b"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.006",
+      "start": 335544320,
+      "size": 67108864,
+      "sha256": "11a5b1cebfa450ba65b01f2d3f0033ab8f29df35c0ff28abb1b214c04ffaa155"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.007",
+      "start": 402653184,
+      "size": 67108864,
+      "sha256": "3529cbc41d445edcb446746195ae698c1357b64e52bab0f496939fd6fb0ed8fd"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.008",
+      "start": 469762048,
+      "size": 67108864,
+      "sha256": "42f87a2ee9996f324a8a90c31e4d22f88847a986bc02e84e92950abd0f3f52d4"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.009",
+      "start": 536870912,
+      "size": 67108864,
+      "sha256": "4cfcd9091619092c78de5a763aad58480185b259d869e8c2f6945e7da4ebb21a"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.010",
+      "start": 603979776,
+      "size": 67108864,
+      "sha256": "36527e31dd37b752eb7d463775de05bc348ecdac4dc222be6fde0c62a4bf5761"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.011",
+      "start": 671088640,
+      "size": 67108864,
+      "sha256": "3479f302b856b3d9085f37cb2bd472388299ae50e90f71ada672f49fc9b75e68"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.012",
+      "start": 738197504,
+      "size": 67108864,
+      "sha256": "b82057dbdfe531621867c46b7f6ac4970377da31809e05953feb71b1ed30368d"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.013",
+      "start": 805306368,
+      "size": 67108864,
+      "sha256": "4570d606d3c40f7e0bb0ab270de367264838508fb4dbb98385175f2589b3955a"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.014",
+      "start": 872415232,
+      "size": 67108864,
+      "sha256": "723500aa35842dba53778f64c5f600b59692cd6fac226f2b5f30f5c47d354b35"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.015",
+      "start": 939524096,
+      "size": 67108864,
+      "sha256": "1b6b79cd8c5eaddbef4f60b0358a30f81ffffc6b339dca542463bd9d561fac82"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.016",
+      "start": 1006632960,
+      "size": 67108864,
+      "sha256": "47c1c453da8f34369c33d191169f07a01c4d760f69722e805aa138def943bfe8"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.017",
+      "start": 1073741824,
+      "size": 67108864,
+      "sha256": "1fad9b863d06f5529e719eccc506df2c8bfef1cb41958d65ed9cefd2ff0872a3"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.018",
+      "start": 1140850688,
+      "size": 67108864,
+      "sha256": "197d72fb17ab9148929ab501b59008e9c300e7d93ecc469f902316e43a06d4d4"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.019",
+      "start": 1207959552,
+      "size": 67108864,
+      "sha256": "51c5a1545809b1f71b0a316c7ce5ab53486b3fb9af73986e058a81988902e40d"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.020",
+      "start": 1275068416,
+      "size": 67108864,
+      "sha256": "2fd828c9bde1e93ed2699feafdab95c455c0eeaf5ab9bf06aa4177756922f0cf"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.021",
+      "start": 1342177280,
+      "size": 67108864,
+      "sha256": "a2c0fbc197fc418fe3d587ec7814c0e1ef91c47c5202cd16303a5be1e4c40904"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.022",
+      "start": 1409286144,
+      "size": 67108864,
+      "sha256": "1cea28a941966ff88643a09b3c898dcaa7ab1416e1591992510eb2c86765f9a5"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.023",
+      "start": 1476395008,
+      "size": 67108864,
+      "sha256": "e4ffe97373ac75d7de0376de615a5d4d614884c1a563b43d77dc3c29b4ac0559"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.024",
+      "start": 1543503872,
+      "size": 67108864,
+      "sha256": "83aeb7a8c32eed8daac21b4c560acf5d4087aba05d8f34f5467569919435d1b1"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.025",
+      "start": 1610612736,
+      "size": 67108864,
+      "sha256": "0e63e725ab1491c966f619f8f18237eba97d180dd724bebe00582b8ed01fd860"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.026",
+      "start": 1677721600,
+      "size": 67108864,
+      "sha256": "37bce13bf864db0370da2005c61974f05809d28316e8dd6aa1b0239fb855e18d"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.027",
+      "start": 1744830464,
+      "size": 67108864,
+      "sha256": "4aa117b5b6f4017527e7d890710d577542f178df69207cf34b8e75bd8045d3d7"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.028",
+      "start": 1811939328,
+      "size": 67108864,
+      "sha256": "00b8eceb841592f3e26192d127d0213fe326fbfa9e444d22e703fd0855b1525e"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.029",
+      "start": 1879048192,
+      "size": 67108864,
+      "sha256": "096f67f5a2dc89028bac6ebb5d3d5e3d61980cee9db8b1576876e87fa4a01f24"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.030",
+      "start": 1946157056,
+      "size": 67108864,
+      "sha256": "8a89c2d0a77f0d70d492211fcb04d45af9b2b99fb2672078aec9c4d1d633e0d1"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.031",
+      "start": 2013265920,
+      "size": 67108864,
+      "sha256": "e396cdb9a18f4dc4310a0815f3bc892340d8b3a550fbe3bc413f82328e724d54"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.032",
+      "start": 2080374784,
+      "size": 67108864,
+      "sha256": "421a7f75081f9c8be5b13d2f6b9bd042638939973eedc4fb611a79c8111e8270"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.033",
+      "start": 2147483648,
+      "size": 67108864,
+      "sha256": "ad754613cf778cd5f6695f62ec4d41268efa8dbcc3a8b9b6708f738387aa9cbd"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.034",
+      "start": 2214592512,
+      "size": 67108864,
+      "sha256": "f982decedee5ba62422c7cd43fb53d839a63fb735bc9c3498cf50fa237115613"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.035",
+      "start": 2281701376,
+      "size": 67108864,
+      "sha256": "1345866857b66e6f2c2885f18b71ddc65df721c6c698c8e988b6f35609c8f5ef"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.036",
+      "start": 2348810240,
+      "size": 67108864,
+      "sha256": "5ab80bea96f35b4c186e94aa2722f31b4d79586834aa56e1bdbc3fd9ff9416ff"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.037",
+      "start": 2415919104,
+      "size": 67108864,
+      "sha256": "14deab9298220d965b04bdb34d17427c883fd8b285bac1d0964ad8d3531f2142"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.038",
+      "start": 2483027968,
+      "size": 67108864,
+      "sha256": "eee4451c694ce5ea0f60373e519e7465afe9e0aab969e8823496d10a649ab8b3"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.039",
+      "start": 2550136832,
+      "size": 67108864,
+      "sha256": "e3efe90d4000c02c0ad80f5d2c1b16c168f6fd3f7f227c9c799a04a37d45a547"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.040",
+      "start": 2617245696,
+      "size": 67108864,
+      "sha256": "ab2e842ee3237c07e93875c6bcf0f97c0a37baeb2bd3257418a0369f980ba4d9"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.041",
+      "start": 2684354560,
+      "size": 67108864,
+      "sha256": "de877e8d7eed79e2d0109f59b667ee975589195c985a8439e37a1ab215045b8c"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.042",
+      "start": 2751463424,
+      "size": 67108864,
+      "sha256": "76b21750e76fde13ebd435d68aaa2ab321d6da60a437ab824261ab423f248037"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.043",
+      "start": 2818572288,
+      "size": 67108864,
+      "sha256": "0c0a89ef9e14316ab7608915706ad8a2abf69fa8f4472fc695de1eee8c29d6f0"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.044",
+      "start": 2885681152,
+      "size": 67108864,
+      "sha256": "97612ad472311a08c75af36c21d153d6cf32261a597f3cc8cefaf43059455f53"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.045",
+      "start": 2952790016,
+      "size": 67108864,
+      "sha256": "144dabc021b9e8e1f6dcf4a02e4104dad80129cce2da6e3fde9f2d8dab478d41"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.046",
+      "start": 3019898880,
+      "size": 67108864,
+      "sha256": "64b9bab242b8e135ea88924ec7edba74c27f54a6b10c9fadf326c111b9bfc093"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.047",
+      "start": 3087007744,
+      "size": 67108864,
+      "sha256": "a241f336ed635643bf1f6d6f4a0b2df0cb9fd3f39a003985fc1cd74a0e6acf37"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.048",
+      "start": 3154116608,
+      "size": 67108864,
+      "sha256": "db2865c4adc79e6ec48917ae8051f8aad0ad67e4d19f24c3a29487bf7bda6b17"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.049",
+      "start": 3221225472,
+      "size": 67108864,
+      "sha256": "4ef4f22c2ba53a40e392a72be81d93adbe7d21900c8ee07597dcb78d9d0a42f2"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.050",
+      "start": 3288334336,
+      "size": 67108864,
+      "sha256": "424cf1cbb9decc6f264a8904583d2a9c093f841f43b10daf161b1f531d613ecc"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.051",
+      "start": 3355443200,
+      "size": 67108864,
+      "sha256": "9d2f3365995661f4a922a7f222a80800bf7f0f78ad3e563efde88a87623a52e5"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.052",
+      "start": 3422552064,
+      "size": 67108864,
+      "sha256": "7ee673cfe1a6c0267401e02c53d848a826536097ebeb1c50286b834079a03e71"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.053",
+      "start": 3489660928,
+      "size": 67108864,
+      "sha256": "20b3888c1cfc1479ce5e7d97525c961ba45cf66ff952e7362982de707ceada26"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.054",
+      "start": 3556769792,
+      "size": 67108864,
+      "sha256": "57916ebc46b7ec0a6ae8010cb505771f0db5f3cb87d790ffe59d7a3ee4f82dd6"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.055",
+      "start": 3623878656,
+      "size": 67108864,
+      "sha256": "db5a9be62911c07c655e947755cc3dd8817116ca68f6f463d47cf2a1c5ac3672"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.056",
+      "start": 3690987520,
+      "size": 67108864,
+      "sha256": "ebe50434f00939d1da9457da6575ee161152e29da9f37d3aca9f3ab00a8a191e"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.057",
+      "start": 3758096384,
+      "size": 67108864,
+      "sha256": "acddbcc09cca5a053c0370d0ff9992b0d9168ea82a83e8976162843573032f96"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.058",
+      "start": 3825205248,
+      "size": 67108864,
+      "sha256": "0072587d41d2de3583b2795c8960bff5e5831a532c19f33ebdaf333f048211bf"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.059",
+      "start": 3892314112,
+      "size": 67108864,
+      "sha256": "f1ee60645d4d6ef59feb5c914daeb142f3ecba90706e968ba042da6cb641e190"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.060",
+      "start": 3959422976,
+      "size": 67108864,
+      "sha256": "59ef41b0803cdf64ae36c072cacb6ec4f137b519178a0ee716202ce9e8b70594"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.061",
+      "start": 4026531840,
+      "size": 67108864,
+      "sha256": "61da4e899d70c92231c5b9fd9e034b5afac3153c8ef17d16841dbba5dcf01ea3"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.062",
+      "start": 4093640704,
+      "size": 67108864,
+      "sha256": "d3fc39054cf261c81c1ff8ce0a3ed40f67242eeff83bd9c031883c197e1463f9"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.063",
+      "start": 4160749568,
+      "size": 67108864,
+      "sha256": "3e0dc33bfca2967d13348b85a56fe087c2043a61afc0f0b93c3ecd9a8cf21fb5"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.064",
+      "start": 4227858432,
+      "size": 67108864,
+      "sha256": "f97d59d527c9223b4189d4a51e1ef11c1cd4545710c309249c8ec4ffb79e6359"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.065",
+      "start": 4294967296,
+      "size": 67108864,
+      "sha256": "81f2bb5807a20e8922a3532d57825d18ceea548e098ad889bc19aff8fb165dfd"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.066",
+      "start": 4362076160,
+      "size": 67108864,
+      "sha256": "3f3b1a9f5fd377ab1d08f0d5804a5044c2286bd09338b350c1459470290c15b5"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.067",
+      "start": 4429185024,
+      "size": 67108864,
+      "sha256": "b99ca00c60f4ed9c808771f0b664b23257f3313b2dde661e11611680dbbb52f2"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.068",
+      "start": 4496293888,
+      "size": 67108864,
+      "sha256": "de7468e289c75ef6a5f6519fcc0b0e1402a7ee3da54bdf69f030c3e286890ab7"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.069",
+      "start": 4563402752,
+      "size": 67108864,
+      "sha256": "1c538e3c5bff984d2473e273a66872e83f5ded20cf219d910aa5066c24c4ef3d"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.070",
+      "start": 4630511616,
+      "size": 67108864,
+      "sha256": "69a7e4be828a506bcfa0f10b36b6528abb3f69dc6e8b8f789252977b38e1d13b"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.071",
+      "start": 4697620480,
+      "size": 67108864,
+      "sha256": "f72ba4f3881334f60b42bf8543c1fa66c7a2f9aa84c50048a07673bdb3314f34"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.072",
+      "start": 4764729344,
+      "size": 67108864,
+      "sha256": "74a9f15da524cd41c9f208eb25c7427590245194768e5cce4816c6678c5d8efb"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.073",
+      "start": 4831838208,
+      "size": 67108864,
+      "sha256": "946b93307dfb1b9829bfee0cf686154e9dfd38d445da0b12ac7d57ab86928f2c"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.074",
+      "start": 4898947072,
+      "size": 67108864,
+      "sha256": "a3d6108151b2316db65b9d84e2ad5585115c3e095899c6b33e2fd6f82ae59374"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.075",
+      "start": 4966055936,
+      "size": 67108864,
+      "sha256": "f053df552129d2df16e271fb548eea8f654dc8a0777017cc7279420bec728d86"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.076",
+      "start": 5033164800,
+      "size": 67108864,
+      "sha256": "770f570e399014b5607a0adf84ac8c34fff21b8b80954d32cf5e858e8681aca8"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.077",
+      "start": 5100273664,
+      "size": 67108864,
+      "sha256": "2ec5189956d2b0ca14c34b77462135a3d2f91c959b6dea9200961fff4730705f"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.078",
+      "start": 5167382528,
+      "size": 67108864,
+      "sha256": "32287eb35a13072e47f8c357996378953dfa05ed2e96ffbdc57b3efbbfb5613b"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.079",
+      "start": 5234491392,
+      "size": 67108864,
+      "sha256": "0a33623a9043d430a15ba67d3ab736b6057fe46ca0e5913abc94849ca23c17ff"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.080",
+      "start": 5301600256,
+      "size": 67108864,
+      "sha256": "40944f81026bbad3f078f6f25b63ac6a48533e35584e2403658149cd566a03ac"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.081",
+      "start": 5368709120,
+      "size": 67108864,
+      "sha256": "26fd2fcc44ab9edc6d9a376841337e3c38d6110e0092e7738c1912c6fa015faa"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.082",
+      "start": 5435817984,
+      "size": 67108864,
+      "sha256": "6499c3c53c4ec307f2dd09454fba87609a10d45acbac116928ddbee0ab0eb324"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.083",
+      "start": 5502926848,
+      "size": 67108864,
+      "sha256": "c58c9f07813fa073275011fedf049b9ef24a67db0acd10611705188786aff2fb"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.084",
+      "start": 5570035712,
+      "size": 67108864,
+      "sha256": "d85bcaba44ee6661504da1722d7dd97524618647bc8ad3e94fa724cceed2edf7"
+    },
+    {
+      "name": "Qwen3.5-9B-Q4_K_M.gguf.085",
+      "start": 5637144576,
+      "size": 43377888,
+      "sha256": "f8258166a4ec884094604b5cc65ce52cd00440a47df5c9ac61e3475a9adaccdd"
+    }
+  ]
+}

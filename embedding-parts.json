@@ -1,0 +1,70 @@
+{
+  "repo": "23JKS/GPU-Study-Flow-CPU-R3",
+  "release": 502121754,
+  "tag": "embedding-q8",
+  "name": "Qwen3-Embedding-0.6B-Q8_0.gguf",
+  "size": 639150592,
+  "sha256": "06507c7b42688469c4e7298b0a1e16deff06caf291cf0a5b278c308249c3e439",
+  "parts": [
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.001",
+      "start": 0,
+      "size": 67108864,
+      "sha256": "2eb566663e34331dbdc723f1cb4e1ce7ba65ff69858ef20e831c3a84821cae9a"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.002",
+      "start": 67108864,
+      "size": 67108864,
+      "sha256": "daa1bb7cb289290c0bced109f3cb87424c0dfd2d13b4a4f3fc4cd11364da48ec"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.003",
+      "start": 134217728,
+      "size": 67108864,
+      "sha256": "a26b1332ffd7f6dbf894f7c1a754e245e41b9b383209120a543a06772a03b24d"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.004",
+      "start": 201326592,
+      "size": 67108864,
+      "sha256": "0e4a329ef692247528f80a615e2558812e7053cfabad734a32db347197bafcfc"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.005",
+      "start": 268435456,
+      "size": 67108864,
+      "sha256": "e453fc9cb675c4a11892fb9e8c660e2999994fd0ebbed3c341a76980a756b292"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.006",
+      "start": 335544320,
+      "size": 67108864,
+      "sha256": "838f9feb092fa13376528c232f2080bc6e515ffdf18acecdd894ca5c9704b840"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.007",
+      "start": 402653184,
+      "size": 67108864,
+      "sha256": "ab59b5ac6fc868fa16547eaa939054b4d2d400d5b9da3ab6cbe56610a64fe199"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.008",
+      "start": 469762048,
+      "size": 67108864,
+      "sha256": "b87bdc7412ed83686fdf622263ab7f65b80c66fb84273be1ec4a4cc296073d32"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.009",
+      "start": 536870912,
+      "size": 67108864,
+      "sha256": "bf139a38d72e2c61f5ea767f926338ae981ba2783b7be799b76e3bf99737c0bf"
+    },
+    {
+      "name": "Qwen3-Embedding-0.6B-Q8_0.gguf.010",
+      "start": 603979776,
+      "size": 35170816,
+      "sha256": "e1cad666d417d8a85fc24c42bf183999bc3837e3b71eff83abc441db80c76039"
+    }
+  ]
+}
