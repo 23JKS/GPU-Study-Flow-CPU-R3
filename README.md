@@ -2,7 +2,9 @@
 
 Windows 10/11 x64 离线课程练习工作台。支持 Qwen3.5-9B 与 Nanbeige4.2-3B V4，页面右上角可切换模型。
 
-**笔记本部署只需一个入口。Release 中的 .001、.002 等分卷由安装程序自动获取，无需手动下载。**
+**只需要两个入口**　首次安装双击 [Setup.cmd](Setup.cmd)，日常使用双击 [Start-CPU.cmd](Start-CPU.cmd)。Release 中的分卷由安装程序自动下载、合并并校验。
+
+[查看知识库](knowledge/) · [查看推理架构](src/) · [查看模型资源](https://github.com/23JKS/GPU-Study-Flow-CPU-R3/releases)
 
 ## 在笔记本上安装
 
@@ -28,18 +30,21 @@ cd GPU-Study-Flow-CPU-R3
 
 ## 维护和离线导入
 
-- 双击 Check.cmd 检查运行库、检索索引和已安装的权重。下载分卷会检查各自的 SHA-256，合并后还会校验完整文件。
+- 重新运行 Setup.cmd 检查运行库、检索索引和所选模型。下载分卷会检查各自的 SHA-256，合并后还会校验完整文件。
 - 更新时先退出工作台，在仓库目录执行 git pull --ff-only，再按需执行 Setup.cmd。
 - 如果已持有完整 GGUF，可放进仓库的 .import 文件夹，也可以用 -ImportFrom 指定来源目录。导入支持查找该目录本身、models 及 models/embeddings。完全断网安装还需要已解压的运行库，或完整的 runtime-win-x64.zip。也可以把另一台电脑已安装好的整个工作台目录复制过来，直接运行 Start-CPU.cmd。
 - 仅需某个后端时可运行 .\Setup.cmd -Models Qwen 或 .\Setup.cmd -Models V4。启动时可临时指定 .\Start-CPU.cmd --model qwen 或 .\Start-CPU.cmd --model v4。
 - 首次安装遇到私有 Release 的权限错误，请确认 Git Credential Manager 的账号有仓库访问权限。安装脚本只把凭据交给 GitHub API，下载重定向不携带登录凭据。不要将令牌写入脚本或提交到 Git。
 
-## 项目结构
+## 在哪里找资料和代码
 
-- start.py 仅绑定本机地址，限制外部网络和在线模型。cpu_engine.py 管理互斥的 llama.cpp CPU 实例。模型上下文为 4096 token，均使用 Q4_K_M 量化。
-- router_qwen.py、router_v4.py 保留 R3 的不同作答策略。包含课程规则、数值校验、按题型调用模型与选项检查。
-- evidence_r2.py 在本地以术语、代码接口和语义向量筛选资料，检索使用同一份 Qwen3-Embedding-0.6B Q8_0。检索资料随运行包交付。题面、模型训练集、试卷及评分结果不放入本仓库。
-- 私有 Release 分别存放生成权重、检索权重和运行包。Git 中仅保留程序、说明、许可与校验清单。脚本不使用 GPU，不需要另装 Python、CUDA 或模型服务器。
+| 目录 | 内容 |
+| --- | --- |
+| [knowledge/](knowledge/) | 本地知识库与索引，包含 6,387 条课程材料和 15 张昇腾知识卡 |
+| [src/](src/) | 工作台页面、两个模型后端、推理路由、计算工具和 RAG |
+| [deploy/](deploy/) | 下载与安装逻辑、权重和运行库的校验清单 |
+
+生成模型使用 4,096 token 上下文、Q4_K_M 量化。两种模型共用 Qwen3-Embedding-0.6B 和本地知识库。推理只在 CPU 上运行。权重与运行库单独保存在私有 Release，不跟随 Git 克隆。仓库不包含历年试卷、评分答案、训练集或个人登录信息。
 
 ## 来源与许可
 
@@ -47,5 +52,5 @@ cd GPU-Study-Flow-CPU-R3
 
 - Qwen3.5-9B Q4_K_M 来源于 [Unsloth 的 GGUF](https://huggingface.co/unsloth/Qwen3.5-9B-GGUF/tree/3885219b6810b007914f3a7950a8d1b469d598a5)。
 - Nanbeige4.2-3B V4 是基于 [Nanbeige4.2-3B](https://huggingface.co/Nanbeige/Nanbeige4.2-3B) 的本地课程 LoRA 合并量化版。
-- [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) 用于本机资料检索。模型许可见各自上游及 [Apache 2.0](LICENSE-Apache-2.0.txt)。
+- [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B-GGUF) 用于本机资料检索。模型许可见各自上游及 [Apache 2.0](deploy/LICENSE-Apache-2.0.txt)。
 - Windows x64 运行包使用嵌入式 Python 3.12.10、NumPy、Pillow 与 llama.cpp b13640 CPU，相关许可可在安装后的 python 与 models/runtime 目录查看。

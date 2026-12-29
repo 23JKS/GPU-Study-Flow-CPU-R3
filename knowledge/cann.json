@@ -1,0 +1,163 @@
+{
+  "sources": [
+    "https://www.hiascend.com/doc_center/source/zh/canncommercial/800/apiref/ascendcopapi/atlasascendc_api_07_0003.html",
+    "https://www.hiascend.com/doc_center/source/zh/canncommercial/850/API/ascendcopapi/atlasascendc_api_07_0137.html",
+    "https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/Ascendcopdevg/atlas_ascendc_10_0035.html",
+    "https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/programug/acldevg/aclcppdevg_000530.html",
+    "https://www.hiascend.com/doc_center/source/en/canncommercial/700/inferapplicationdev/aclcppdevg/aclcppdevg_0087.html",
+    "https://www.hiascend.com/doc_center/source/zh/canncommercial/63RC2/inferapplicationdev/aclcppdevg/aclcppdevg_03_0158.html",
+    "https://www.hiascend.com/doc_center/source/en/canncommercial/800/apiref/ascendcopapi/atlasascendc_api_07_0007.html",
+    "https://www.hiascend.com/doc_center/source/en/CANNCommunityEdition/900/API/ascendcopapi/atlasascendc_api_07_0185.html",
+    "https://www.hiascend.com/developer/techArticles/20230830-1"
+  ],
+  "cards": [
+    {
+      "id": "api-pipe",
+      "title": "队列与缓冲区",
+      "terms": "TPipe InitBuffer TQue TBuf VECIN VECOUT 片上 缓冲 深度 双缓冲 UB",
+      "body": "TPipe 管理片上资源。InitBuffer 为队列指定缓冲块数和每块字节数。TQue 在阶段间传递张量，TBuf 提供暂存空间。队列深度、缓冲块数与元素总数含义不同。",
+      "refs": [
+        1,
+        2,
+        8
+      ]
+    },
+    {
+      "id": "api-own",
+      "title": "局部张量所有权",
+      "terms": "LocalTensor 申请 分配 回收 归还 缓存 释放 空闲 生命周期 编程",
+      "body": "AllocTensor<T>() 从所属队列取得可写的局部缓冲。FreeTensor(t) 使使用完的局部缓冲可被复用，不能在最后一次读取之前释放。两者配对，不能把张量还给另一队列。",
+      "refs": [
+        1,
+        8
+      ]
+    },
+    {
+      "id": "api-ready",
+      "title": "队列生产与消费",
+      "terms": "队列 排队 已就绪 领取 出队 入队 搬入 搬出 消费端 提交 缓冲 TQue",
+      "body": "生产者对已填好的 LocalTensor 调用 EnQue(t) 发布数据，消费者通过 DeQue<T>() 取得队首已就绪的张量。出队不会自动释放该张量占用的缓冲。",
+      "refs": [
+        1,
+        8
+      ]
+    },
+    {
+      "id": "api-gm",
+      "title": "全局视图与存储空间",
+      "terms": "GlobalTensor __gm__ GM 绑定 偏移 地址 视图 LocalTensor",
+      "body": "GlobalTensor 的 SetGlobalBuffer(ptr, count) 关联 GM 地址和元素范围，并非申请设备内存。类型化指针偏移以元素为单位。LocalTensor 面向片上数据，不能把地址绑定当作实际搬运。",
+      "refs": [
+        6,
+        8
+      ]
+    },
+    {
+      "id": "api-io",
+      "title": "传输接口",
+      "terms": "DataCopy 复制 搬移 搬入 搬出 CopyIn CopyOut 尾块",
+      "body": "DataCopy(dst, src, count) 先写目的再写来源，简单张量重载的 count 表示元素个数。区分从 GM 搬到片上和输出回写，非对齐尾段需依产品与重载选择适当处理。",
+      "refs": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "api-block",
+      "title": "核任务划分",
+      "terms": "逻辑块 块号 编号 ID 核数 核号 步长 分片 启动 总数 blockDim 任务数",
+      "body": "GetBlockIdx() 取当前逻辑块的零基序号，GetBlockNum() 给出本次启动的逻辑块数量。给各块分配循环任务时，通常用编号作为初始值、总数作为步距，不能混用。",
+      "refs": [
+        7,
+        0,
+        8
+      ]
+    },
+    {
+      "id": "api-binary",
+      "title": "向量双输入运算",
+      "terms": "向量加法 两个张量 逐元素 相加 乘法 相减 除法 相乘 矢量 加减乘除",
+      "body": "Ascend C 双张量运算将目的写在参数首位。Add、Sub、Mul、Div 分别表示加减乘除，两个输入均为张量。简单计数形式最后一项为参与运算的元素数。",
+      "refs": [
+        0,
+        8
+      ]
+    },
+    {
+      "id": "api-scalar",
+      "title": "标量和向量",
+      "terms": "常量 常数 标量 偏置 乘以 缩放 乘法 加法 各元素 加上",
+      "body": "一个张量参与运算且第二操作数为数值标量时，Adds 表示平移，Muls 表示缩放。与同名不带 s 的双张量接口区分。注意标量的数据类型。",
+      "refs": [
+        0
+      ]
+    },
+    {
+      "id": "api-unary",
+      "title": "单输入数学运算",
+      "terms": "自然指数 指数 对数 开平方 绝对值 逐元素 根号",
+      "body": "一元矢量函数的简单计数形式按目的张量、输入张量、元素数排列。Exp 是以 e 为底的指数，Ln 为自然对数，Sqrt 计算平方根，Abs 取绝对值。",
+      "refs": [
+        0
+      ]
+    },
+    {
+      "id": "api-fill",
+      "title": "向量初始化",
+      "terms": "初始化 置零 置为 填充 统一 设为 广播 常量 赋值",
+      "body": "Duplicate 将给定标量复制到目标矢量的一段位置，计数形式的参数为目标、标量和元素数。该操作无需输入张量。",
+      "refs": [
+        0
+      ]
+    },
+    {
+      "id": "api-dev",
+      "title": "运行时设备管理",
+      "terms": "AscendCL aclrt 初始化 设备选择 切换 选用 绑定 释放 设备号",
+      "body": "应用在 aclInit 之后可用 aclrtSetDevice 选择当前线程的目标设备，资源用完后按依赖顺序清理并用 aclrtResetDevice 复位，最后进行 aclFinalize。",
+      "refs": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "api-stream",
+      "title": "运行时流管理",
+      "terms": "AscendCL aclrtStream 流 创建 等待 销毁 同步 非阻塞 提交",
+      "body": "aclrtCreateStream 接受流句柄的输出地址。aclrtSynchronizeStream 等待指定流完成。aclrtDestroyStream 用于销毁该流。关注异步操作使用的缓冲区在完成前仍需有效。",
+      "refs": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "api-copy",
+      "title": "运行时内存与方向",
+      "terms": "AscendCL 同步拷贝 主机 内存 方向 传入 设备 下载 复制 上传 回传",
+      "body": "aclrtMemcpy 的参数顺序为目标、目标容量、源、字节数、方向。ACL_MEMCPY_HOST_TO_DEVICE 用于主机到设备，ACL_MEMCPY_DEVICE_TO_HOST 用于反向。aclrtMemcpyAsync 还传入流。",
+      "refs": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "api-nn",
+      "title": "单算子执行",
+      "terms": "aclnn 执行器 空间大小 工作区 申请 内存 两段 第二段 加法算子 workspace",
+      "body": "aclnn 单算子首先调用带 GetWorkspaceSize 后缀的接口取得大小与执行器，再调用同前缀执行接口。以加法为例，查询接口是 aclnnAddGetWorkspaceSize，执行函数 aclnnAdd 接收工作区地址、大小、执行器及流。",
+      "refs": [
+        5
+      ]
+    },
+    {
+      "id": "api-tiles",
+      "title": "分块流水",
+      "terms": "Tiling 分块 分配 CopyIn Compute CopyOut 算子开发 Host Device",
+      "body": "Host 负责决定逻辑块配置、数据切分与算子参数。设备侧区分分块的全局地址、块内迭代和片长，按数据依赖组织输入、计算和输出。双缓冲提高重叠机会，也增加片上存储需求。",
+      "refs": [
+        2,
+        8
+      ]
+    }
+  ]
+}

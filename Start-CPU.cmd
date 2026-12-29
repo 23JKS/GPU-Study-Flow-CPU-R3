@@ -8,7 +8,7 @@ if not exist "python\python.exe" (
  pause
  exit /b 1
 )
-"python\python.exe" -B -u "start.py" --port 17689 %*
+"python\python.exe" -B -u "src\start.py" --port 17689 %*
 if errorlevel 1 (
  pause
  exit /b 1

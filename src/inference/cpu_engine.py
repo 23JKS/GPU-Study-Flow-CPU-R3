@@ -4,14 +4,14 @@ from functools import partial
 import os,sys,time,json,re,socket,subprocess,http.client,atexit,secrets
 import app,flow,local_runtime as rt,nanbeige,nb_v4,nanbeige_agent as agent
 import formula,domain,llama_host,choice_output
-BASE=Path(__file__).resolve().parent
+BASE=Path(__file__).resolve().parents[2]
 EXE=BASE/'models/runtime/llama-server.exe'
 CONTEXT=4096
 PROFILES={
     'v4':('Nanbeige4.2-3B · V4', 'router_v4', '你是南北阁，一款由BOSS直聘自主研发并训练的专业大语言模型。'),
     'qwen':('Qwen3.5-9B','router_qwen','你是 GPU 架构与并行编程的助教。遵守题设条件。')
 }
-MANIFEST={k:json.loads((BASE/(k+'-parts.json')).read_text('utf8')) for k in PROFILES}
+MANIFEST={k:json.loads((BASE/'deploy/manifests'/(k+'-parts.json')).read_text('utf8')) for k in PROFILES}
 STATE=BASE/'.state'/'model.txt'
 ACTIVE=None
 WEIGHTS=None

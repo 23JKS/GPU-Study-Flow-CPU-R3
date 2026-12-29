@@ -1,7 +1,10 @@
 """Local practice profile. Use GPU-离线资料.html for reading without running a model."""
 from pathlib import Path
-import os,sys,ipaddress,re,threading,argparse
-base=Path(__file__).resolve().parent
+import os,sys,ipaddress,argparse
+src=Path(__file__).resolve().parent
+base=src.parent
+# Pin imports to this installation rather than any active Python environment.
+sys.path[:0]=[str(src/k) for k in ('flow','inference','retrieval','course','calculators','web')]
 os.environ.update(CUDA_VISIBLE_DEVICES="-1",GGML_VK_VISIBLE_DEVICES="-1",LLAMA_ARG_OFFLINE='1',HF_HUB_DISABLE_TELEMETRY='1')
 for k in ("HTTP_PROXY","HTTPS_PROXY","ALL_PROXY","http_proxy","https_proxy","all_proxy"):
     os.environ.pop(k,None)
@@ -20,7 +23,7 @@ def restrict(event,args):
     if event in ('socket.getaddrinfo','socket.gethostbyname','socket.gethostbyaddr') and not loopback(args[0]):
         raise PermissionError("离线练习只允许本机域名解析。")
 sys.addaudithook(restrict)
-sys.path.insert(0,str(base/'workbench/enhanced'))
+
 import cpu_engine as bridge
 import routing,app,nanbeige
 def capabilities():

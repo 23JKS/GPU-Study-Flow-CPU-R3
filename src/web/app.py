@@ -14,7 +14,6 @@ from urllib.parse import urlparse
 
 import flow
 import routing
-import model_settings
 import nanbeige
 import local_runtime as rt
 
@@ -148,7 +147,6 @@ class Handler(BaseHTTPRequestHandler):
                         cpu.install(key,remember=True)
                         return self.reply(routing.capabilities())
                     nanbeige.close()
-                    rt.engine.close()
                     return self.reply({"ok":True})
                 finally:
                     gate.release()
@@ -276,7 +274,6 @@ def main():
     if opt.nanbeige:
         if not nanbeige.installed():
             raise SystemExit(f"请运行 Setup.cmd，检查 {nanbeige.ADAPTER_PATH} 和本地运行库。")
-        model_settings.startup_provider = "nanbeige"
     url = f"http://127.0.0.1:{opt.port}/"
     try:
         httpd = WorkbenchServer(("127.0.0.1", opt.port), Handler)
