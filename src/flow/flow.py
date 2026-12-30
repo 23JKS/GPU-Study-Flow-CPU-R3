@@ -524,7 +524,7 @@ def local_answer(data, job):
                 and data.get("route") != "tools" and not data.get("continue")):
             import cpu_engine, explanation, r3_review
             verification = data.get("verifyNumerical", cpu_engine.ACTIVE == "v7")
-            if (cpu_engine.ACTIVE in ("v4", "v7") and verification is True and d.get("_auto_route")
+            if (verification is True and d.get("_auto_route")
                     and not getattr(job, "manual_calculation", False)):
                 job.original_decision = dict(pick=result["pick"], status=result["status"],
                     route=result["route"], seconds=round(time.monotonic()-job.started, 2))

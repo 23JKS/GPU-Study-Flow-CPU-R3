@@ -107,7 +107,6 @@ function counts() {
   }
 }
 q.oninput = sh.oninput = $('defaults').onchange = $('numerical').onchange = counts;
-$('mode').onchange = () => { counts(); controls(); };
 function controls() {
   $('review').disabled = !!active;
   $('numerical').disabled = !!active || switching || $('mode').value !== 'auto';
@@ -615,7 +614,6 @@ function displayPolicy() {
     }
     picker.value = info.active;
     const numerical = $('numerical');
-    $('numericalOption').hidden = info.active === 'qwen';
     if (numerical.dataset.backend !== info.active) {
       numerical.dataset.backend = info.active;
       numerical.checked = info.active === 'v7';
@@ -685,6 +683,7 @@ async function refreshInfo() {
 }
 $('mode').onchange = () => {
   displayPolicy();
+  controls();
   counts();
 };
 window.addEventListener('focus', refreshInfo);

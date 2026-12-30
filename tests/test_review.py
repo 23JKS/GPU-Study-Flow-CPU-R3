@@ -7,7 +7,7 @@ import independent_tools, callable_tools
 
 class Review(unittest.TestCase):
     def setUp(self):
-        start.install('v4')
+        start.install()
         self.ev=[]
         self.job=rt.Job(self.ev.append)
         self.job.tool_log=[]
@@ -21,6 +21,26 @@ class Review(unittest.TestCase):
             job.cpu_calls.append(dict(role='answer',text=''))
             return responses[len(self.calls)-1],'done'
         return patch.object(cpu,'generate',fake)
+
+    def test_qwen_review_is_opt_in(self):
+        q='【单选】向量长度为 1025，每块 128 个线程，每个线程处理一个元素，至少需要多少个线程块？\nA. 8\nB. 9\nC. 10\nD. 128'
+        previous=cpu.ACTIVE
+        self.addCleanup(cpu.install,previous)
+        with patch.object(cpu,'available',return_value=True):
+            cpu.install('qwen')
+        for options,enabled in [({},False),({'verifyNumerical':False},False),({'verifyNumerical':True},True)]:
+            with self.subTest(options=options),self.run_cpu(['B']):
+                self.calls=[]
+                job=rt.Job(lambda _:None)
+                answer=flow.answer(dict(q=q,backend='qwen',mode='auto',**options),job)
+                self.assertEqual(answer['pick'],'B')
+                self.assertTrue(answer['proof'])
+                self.assertEqual(job.used_local_model,enabled)
+                self.assertEqual(hasattr(job,'original_decision'),enabled)
+                if enabled:
+                    self.assertIn('Qwen',answer['model'])
+                    self.assertEqual([c['role']for c in job.cpu_calls],['verification'])
+                    self.assertTrue(any(t['name']=='verification' for t in job.tool_log))
 
     def test_choice_free(self):
         first=[]

@@ -67,7 +67,7 @@ def review(job,d,answer):
     if not p or answer['status']!='done' or not answer['pick']:return answer
     original=answer['pick']
     if not job.used_local_model:
-        # Legacy R3 tools can supply arithmetic evidence. V7 requires a model decision too.
+        # Have the active model check a tool-only initial answer.
         chosen=checked_option(cpu,job,d,answer['proof'])
         if chosen==original:
             log.record(job,'verification','模型核对通过','模型阅读题面并核对了本地验算记录。')
