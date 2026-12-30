@@ -521,7 +521,13 @@ def answer(data, job):
         raise ValueError("不支持的解题方式。")
     job.chain = routing.Chain(job, "local" if local else data.get("provider", "local"))
     job.tool_log = []
-    result = local_answer(data, job)
+    if data.get("workflow") == "ask":
+        if local:
+            raise ValueError("直接问答需要本地模型，请先退出仅规则验算模式。")
+        import direct_ask
+        result = direct_ask.answer(data, job)
+    else:
+        result = local_answer(data, job)
     result["providers"] = job.chain.history
     if job.chain.last == "nanbeige":
         result["tools"] = job.tool_log

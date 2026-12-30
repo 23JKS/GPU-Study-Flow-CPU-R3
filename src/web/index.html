@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>GPU Flow · GPU 解题工作台</title>
     <link rel="stylesheet" href="/style.css" />
+    <link rel="stylesheet" href="/chat.css" />
   </head>
   <body class="workbench">
     <header>
@@ -22,6 +23,14 @@
           </svg>
           GPU Flow <span>离线工作台 · R3</span>
         </div>
+        <nav class="page-nav" aria-label="页面导航">
+          <a href="#study" id="studyTab" aria-current="page">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M11 4v16M3 10h8"/></svg>解题工作台
+          </a>
+          <a href="#chat" id="chatTab">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-9l-5 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M8 9h8M8 13h5"/></svg>直接问答
+          </a>
+        </nav>
         <div class="line">
           <span class="lamp" id="system" role="status">正在连接</span>
           <label class="model-switch">
@@ -34,7 +43,7 @@
         </div>
       </div>
     </header>
-    <main>
+    <main id="studyPage">
       <section class="left">
         <div class="row">
           <h1>输入题目</h1>
@@ -167,10 +176,70 @@
         </section>
       </section>
     </main>
+    <section id="chatPage" aria-label="直接问答" role="main" hidden>
+      <aside id="chatSidebar" aria-label="本页对话">
+        <button type="button" id="newChat">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          新对话
+        </button>
+        <div class="chat-caption">最近对话</div>
+        <div id="chatList"></div>
+        <div class="chat-local">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>
+          仅保存在本页，刷新后清空
+        </div>
+      </aside>
+      <button type="button" id="chatShade" aria-label="关闭侧栏" hidden></button>
+      <div id="chatMain">
+        <div class="chat-top">
+          <button type="button" id="chatMenu" aria-label="对话列表" aria-expanded="false" aria-controls="chatSidebar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>
+          </button>
+          <span id="chatTitle">新对话</span>
+          <button type="button" id="chatPlus" title="新对话" aria-label="开启新对话">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>新对话
+          </button>
+        </div>
+        <div id="chatScroll">
+          <div id="chatWelcome">
+            <svg class="welcome-icon" viewBox="0 0 56 56" aria-hidden="true">
+              <rect x="1" y="1" width="54" height="54" rx="17" fill="#00796c"/>
+              <path d="M17 16.5h22a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H26l-8 6v-6h-1a3 3 0 0 1-3-3v-13a3 3 0 0 1 3-3Z" fill="none" stroke="white" stroke-width="2.4" stroke-linejoin="round"/>
+              <path d="M21 23.5h14M21 29h9" stroke="white" fill="none" stroke-width="2.4" stroke-linecap="round"/>
+            </svg>
+            <h1>想问点什么？</h1>
+            <p>直接向本地模型提问，支持连续追问和粘贴代码。</p>
+            <div id="suggestions">
+              <button type="button">用例子解释线程束</button>
+              <button type="button">比较共享内存和寄存器</button>
+              <button type="button">如何检查 CUDA 代码越界？</button>
+            </div>
+          </div>
+          <div id="messages" aria-label="对话内容" role="log"></div>
+        </div>
+        <div class="chat-bottom">
+          <div id="chatError" hidden role="alert"></div>
+          <form id="chatForm">
+            <textarea id="message" rows="2" maxlength="24000" aria-label="输入消息" placeholder="输入消息，或粘贴代码…" spellcheck="false"></textarea>
+            <div class="chat-actions">
+              <span id="chatNote" role="status">Enter 发送，Shift + Enter 换行</span>
+              <button type="submit" id="sendMessage" title="发送消息" aria-label="发送消息" disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
+              </button>
+              <button type="button" id="stopChat" title="停止生成" aria-label="停止生成" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/></svg>
+              </button>
+            </div>
+          </form>
+          <div class="chat-meta"><span id="chatModel"></span><span id="chatUsage"></span></div>
+        </div>
+      </div>
+    </section>
     <footer>
       <span id="foot">正在连接解题服务…</span><span id="privacy">OCR 在本机完成，刷新后清空本页。</span>
     </footer>
     <script src="/policy.js"></script>
     <script src="/ui.js"></script>
+    <script src="/chat.js"></script>
   </body>
 </html>

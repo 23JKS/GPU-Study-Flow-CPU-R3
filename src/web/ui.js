@@ -20,6 +20,7 @@ let active = '',
   timer,
   lastInput = '',
   ocrBusy = false;
+let chatRunning = false;
 let continuation = '';
 let snapshots = {},
   selected = 0,
@@ -67,12 +68,12 @@ const examples = {
   ],
 };
 function pane(id) {
-  document.querySelectorAll('nav button').forEach((b) => {
+  document.querySelectorAll('.tracker nav button').forEach((b) => {
     b.classList.toggle('selected', id === b.dataset.view);
     $(b.dataset.view).hidden = id !== b.dataset.view;
   });
 }
-document.querySelectorAll('nav button').forEach((b) => (b.onclick = () => pane(b.dataset.view)));
+document.querySelectorAll('.tracker nav button').forEach((b) => (b.onclick = () => pane(b.dataset.view)));
 function tracker() {
   $('steps').append($('inspector'));
   const list = document.querySelector('#steps ol');
@@ -86,7 +87,7 @@ function tracker() {
   });
 }
 function stage(n, detail) {
-  const list = document.querySelectorAll('li');
+  const list = document.querySelectorAll('#steps li');
   list.forEach((li, i) => (li.className = i < n - 1 ? 'past' : i === n - 1 ? 'now' : ''));
   list[n - 1].querySelector('small').textContent = detail;
 }
@@ -128,7 +129,7 @@ function controls() {
         : '应用修改';
   }
 
-  const busy = !!active || ocrBusy || busyEdit || switching;
+  const busy = !!active || chatRunning || ocrBusy || busyEdit || switching;
   $('backend').disabled = busy || !info || stopped;
   for (const id of [
     'solve',
@@ -148,7 +149,8 @@ function controls() {
     $(id).disabled = busy;
   $('calculate').disabled = busy || $('mode').value === 'rules';
   $('stop').disabled = !active;
-  q.readOnly = sh.readOnly = busy;
+  q.readOnly = sh.readOnly = busy && !chatRunning;
+  document.dispatchEvent(new Event('workbench-state'));
 }
 function remove() {
   if (preview) URL.revokeObjectURL(preview);
@@ -423,8 +425,27 @@ const input = () => ({
   defaults: $('defaults').checked,
   verifyNumerical: $('numerical').checked && $('mode').value === 'auto',
 });
+async function readEvents(response, handle) {
+  let buffer = '',
+    done = false;
+  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  for (;;) {
+    const data = await reader.read();
+    if (data.done) break;
+    buffer += data.value;
+    const lines = buffer.split('\n');
+    buffer = lines.pop();
+    for (const line of lines) {
+      if (!line) continue;
+      const e = JSON.parse(line);
+      handle(e);
+      if (['result', 'cancelled'].includes(e.event)) done = true;
+    }
+  }
+  if (!done) throw new Error('与本地服务连接中断。');
+}
 async function run(resume = false, settings = {}) {
-  if (active || ocrBusy || switching) return;
+  if (active || chatRunning || ocrBusy || switching) return;
   if (!q.value.trim()) {
     showError('先输入一道题，或点击上面的示例。');
     return;
@@ -461,24 +482,9 @@ async function run(resume = false, settings = {}) {
       backend: info?.active,
       continue: prefix,
     });
-    let buffer = '',
-      done = false;
-    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    for (;;) {
-      const data = await reader.read();
-      if (data.done) break;
-      buffer += data.value;
-      const lines = buffer.split('\n');
-      buffer = lines.pop();
-      for (const line of lines) {
-        if (!line) continue;
-        const e = JSON.parse(line);
-        if (routeEvent(e)) continue;
-        event(e);
-        if (['result', 'cancelled'].includes(e.event)) done = true;
-      }
-    }
-    if (!done) throw new Error('与本地服务连接中断。');
+    await readEvents(response, (e) => {
+      if (!routeEvent(e)) event(e);
+    });
   } catch (err) {
     pendingRefresh = true;
     showError(err.message);
@@ -527,7 +533,7 @@ $('copy').onclick = async () => {
   }
 };
 async function scan(file) {
-  if (active || ocrBusy || !file) return;
+  if (active || chatRunning || ocrBusy || !file) return;
   if (!['image/png', 'image/jpeg'].includes(file.type) || file.size > 10485760) {
     showError('请选择 10 MiB 以内的 PNG 或 JPEG 图片。');
     return;
@@ -565,12 +571,14 @@ $('pic').onchange = (e) => scan(e.target.files[0]);
 $('again').onclick = () => scan(photo);
 $('remove').onclick = remove;
 document.addEventListener('paste', (e) => {
+  if (!$('chatPage').hidden) return;
   if (e.clipboardData.files.length) {
     e.preventDefault();
     scan(e.clipboardData.files[0]);
   }
 });
 document.addEventListener('dragover', (e) => {
+  if (!$('chatPage').hidden) { if (e.dataTransfer.types.includes('Files')) e.preventDefault(); return; }
   if (e.dataTransfer.types.includes('Files')) {
     e.preventDefault();
     $('upload').classList.add('hot');
@@ -585,6 +593,7 @@ document.addEventListener('drop', (e) => {
   }
 });
 document.addEventListener('keydown', (e) => {
+  if (!$('chatPage').hidden) return;
   if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
     e.preventDefault();
     run();
@@ -595,6 +604,10 @@ $('quit').onclick = async () => {
   try {
     await post('/exit', {});
     stopped = true;
+    $('chatPage').hidden = true;
+    $('studyPage').hidden = false;
+    document.body.classList.remove('chat-open');
+    document.querySelector('.page-nav').hidden = true;
     $('system').textContent = '已退出';
     document.querySelector('main').replaceChildren(el('h1', '服务已退出，可以关闭本页。'));
   } catch (e) {
@@ -626,10 +639,11 @@ function displayPolicy() {
     const ready = info.backends.every(item => item.installed);
     $('privacy').textContent = ready ? '本机推理与检索，切换模型时保留题面。' : '使用 Setup.cmd 可安装另一个模型。';
   }
-  picker.disabled = !info || switching || !!active || ocrBusy || busyEdit || stopped;
+  picker.disabled = !info || switching || !!active || chatRunning || ocrBusy || busyEdit || stopped;
+  document.dispatchEvent(new Event('workbench-state'));
 }
 $('backend').onchange = async () => {
-  if (!info || switching || active || stopped) return;
+  if (!info || switching || active || chatRunning || stopped) return;
   const target = $('backend').value;
   if (target === info.active) return;
   ++refreshId;
@@ -654,7 +668,7 @@ $('backend').onchange = async () => {
 };
 async function refreshInfo() {
   if (stopped) return;
-  if (switching) { pendingRefresh = true; return; }
+  if (switching || chatRunning) { pendingRefresh = true; return; }
   if (active) {
     pendingRefresh = true;
     return;
@@ -666,6 +680,7 @@ async function refreshInfo() {
     if (!res.ok) throw Error();
     const r = await res.json();
     if (id !== refreshId || stopped) return;
+    if (chatRunning) { pendingRefresh = true; return; }
     if (active) {
       pendingRefresh = true;
       return;

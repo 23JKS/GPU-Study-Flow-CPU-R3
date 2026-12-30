@@ -97,9 +97,12 @@ def generate(job,messages,tools=()):
     cap=getattr(job,'cpu_cap',512)
     job.used_local_model=True
     start=time.monotonic();parts=[];last={}
+    streaming=getattr(job,'stream_answer',False)
+    stops=['<|im_end|>','<|im_start|>']
+    if streaming:stops+=['<think>','</think>']
     try:
         with post('/completion',dict(prompt=prompt,n_predict=cap,temperature=0,stream=True,cache_prompt=True,
-            seed=7301,stop=['<|im_end|>','<|im_start|>'],
+            seed=7301,stop=stops,
             **({'grammar':job.cpu_grammar} if getattr(job,'cpu_grammar',None) else {}))) as response:
             if response.status!=200:
                 raise ValueError('CPU 生成失败，请检查输入长度。')
@@ -110,6 +113,8 @@ def generate(job,messages,tools=()):
                 event=json.loads(line[6:])
                 if 'error' in event:raise ValueError('模型上下文不足，请缩短材料。')
                 parts.append(event.get('content',''));last=event
+                if streaming and parts[-1]:
+                    job.emit('delta',text=parts[-1])
                 if len(parts)%24==0:job.emit('model_progress',tokens=len(parts),planning=False)
     except BaseException:
         close()

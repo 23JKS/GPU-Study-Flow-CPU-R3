@@ -1,0 +1,113 @@
+/* Page navigation and single-model conversation. */
+.page-nav, .page-nav a, .chat-top, #newChat, .chat-local, #chatPlus, .chat-actions,
+.chat-meta, .chat-person, .turn-tools, .thread-row {
+  display:flex; align-items:center;
+}
+.page-nav { border:0; padding:4px; gap:3px; background:#f0f4f5; border-radius:11px; margin-right:auto; margin-left:16px }
+.page-nav a { color:#526c7b; text-decoration:none; font-size:14px; font-weight:600; gap:7px; padding:7px 15px; border-radius:8px; white-space:nowrap }
+.page-nav a:hover { color:#00695d }
+.page-nav a[aria-current] { color:#007367; background:white; box-shadow:0 1px 4px #203e521c }
+.page-nav svg, #chatPage svg:not(.welcome-icon) { flex:none; width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round }
+.bar .brand span {display:none}
+.bar .brand { white-space:nowrap }
+body.chat-open { display:grid; grid-template-rows:auto minmax(0,1fr); height:100vh; height:100dvh; overflow:hidden }
+#chatPage { position:relative; display:grid; grid-template-columns:248px minmax(0,1fr); min-height:0; background:white; color:#183142 }
+#chatSidebar { display:flex; flex-direction:column; gap:14px; min-height:0; padding:20px 14px 14px; background:#f3f7f8; border-right:1px solid #dfe8eb }
+#newChat { gap:9px; border:1px solid #b7ddd5; padding:11px 15px; font-size:15px; border-radius:11px; background:#e0f3ee; color:#00675c; font-weight:600 }
+#newChat:hover:not(:disabled) { background:#d2ece6 }
+.chat-caption { color:#647c89; font-size:13px; margin:10px 10px 0 }
+#chatList { flex:1; min-height:0; overflow:auto; padding-bottom:12px }
+.thread-row { height:42px; gap:2px; margin:2px 0; border-radius:9px; padding-right:4px }
+.thread-row:hover { background:#e9f0f1 }
+.thread-row.current { background:#dceae9; color:#075c54 }
+.thread-row button { border:none; background:transparent; text-align:left; white-space:nowrap; overflow:hidden; text-overflow:ellipsis }
+.thread-row button:first-child { flex:1; min-width:0; padding:11px; font-weight:400 }
+.thread-row.current button:first-child { font-weight:600 }
+.thread-row .thread-delete { opacity:.15; color:#536c77; padding:5px }
+.thread-row:hover .thread-delete,.thread-delete:focus-visible,.thread-row.current .thread-delete { opacity:.85 }
+.thread-row .thread-delete:hover:not(:disabled) { color:#a73f30; background:#fff2ed }
+.chat-local { gap:6px; color:#677f8c; border-top:1px solid #dae5e8; padding:15px 0 5px; font-size:12px; justify-content:center }
+#chatPage .chat-local svg { width:15px; height:15px }
+#chatMain { min-width:0; min-height:0; display:grid; grid-template-rows:auto minmax(0,1fr) auto }
+.chat-top { padding:12px 25px; min-height:54px; justify-content:space-between; gap:10px }
+#chatTitle { color:#54707c; font-size:14px; max-width:75%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+#chatMenu, #chatPlus { display:none; gap:4px; padding:5px 7px; border:none; background:none; color:#00766a; white-space:nowrap }
+#chatScroll { min-height:0; overflow-y:auto; overscroll-behavior:contain; padding:0 24px; scrollbar-gutter:stable both-edges }
+#chatWelcome { display:flex; min-height:100%; padding:28px 0 5vh; align-items:center; justify-content:center; flex-direction:column; text-align:center }
+.welcome-icon { width:54px; height:54px; margin-bottom:18px }
+#chatWelcome h1 { font-weight:650; font-size:clamp(25px,2.5vw,33px); line-height:1.4 }
+#chatWelcome p { margin:8px 0 26px; font-size:15px; color:#58717f; line-height:1.7 }
+#suggestions { display:flex; flex-wrap:wrap; gap:10px; justify-content:center }
+#suggestions button { font-size:14px; border-radius:20px; color:#365563; padding:9px 15px }
+#suggestions button:hover { color:#006d5f; background:#eef9f6 }
+.chat-bottom { width:100%; min-width:0; padding:12px 24px 15px; background:linear-gradient(#ffffffdd,white) }
+#messages, #chatForm, .chat-meta, #chatError { max-width:810px; width:100%; margin:0 auto }
+#chatForm { background:#fff; border:1px solid #b8cdd1; border-radius:19px; padding:15px 15px 11px 19px; box-shadow:0 3px 16px #0e35480e }
+#chatForm:focus-within { border-color:#429f91; box-shadow:0 0 0 3px #e4f5f2 }
+#message { padding:0 4px 0 0; display:block; resize:none; width:100%; min-height:49px; max-height:min(180px,28dvh); background:transparent; border:0; font:inherit; font-size:16px; line-height:1.55; color:#183142; outline:none; box-shadow:none; overflow:auto }
+#message::placeholder { color:#8599a4 }
+.chat-actions, .chat-meta { justify-content:space-between; color:#607987; font-size:12px; gap:10px }
+.chat-actions { margin-top:6px }
+.chat-meta { min-height:25px; padding:10px 6px 0; flex-wrap:wrap }
+.chat-actions button { display:grid; place-items:center; width:36px; height:36px; background:#00796c; color:white; border:0; border-radius:50%; padding:0; flex:none }
+.chat-actions button:hover:not(:disabled) { background:#00665b; color:white }
+#chatPage .chat-actions svg { width:22px; height:22px; stroke-width:2.2 }
+#stopChat { background:#203d4b }
+#chatError { color:#a14330; padding:8px 0 12px; overflow-wrap:anywhere }
+.chat-turn { padding:14px 0 16px }
+.chat-question, .chat-reply { line-height:1.85; font-size:16px; overflow-wrap:anywhere; white-space:pre-wrap }
+.chat-question { background:#e5f4f0; color:#173e3b; width:fit-content; max-width:88%; margin-left:auto; border-radius:16px 16px 4px 16px; padding:11px 17px }
+.chat-person { gap:8px; margin:23px 0 8px; font-size:14px; font-weight:650; color:#136c61 }
+.chat-person .chat-avatar { display:grid; place-items:center; background:#08796c; color:white; border-radius:8px; width:27px; height:27px }
+.chat-reply { color:#172f3f; margin-left:35px }
+.chat-reply code { font-family:Consolas,monospace; font-size:.94em; padding:2px 4px; background:#eff4f5; border-radius:4px }
+.chat-reply pre { white-space:pre; overflow:auto; padding:14px 16px; background:#f0f5f6; border:1px solid #dae5e8; border-radius:12px; font:14px/1.6 Consolas,monospace; margin:10px 0 }
+.chat-reply.pending { color:#607987 }
+.turn-tools { margin:7px 0 0 30px; gap:10px; color:#70848e; font-size:12px }
+.turn-tools button { border:0; background:none; color:#53707f; font-size:13px; padding:5px }
+.turn-tools button:hover { color:#006b5e }
+#chatShade { display:none }
+@media(max-width:1090px) {
+  .page-nav { margin-left:0 }
+  .page-nav a { padding:7px 11px }
+  .bar .line { gap:7px }
+  .model-switch span {display:none}
+  #chatPage { grid-template-columns:207px minmax(0,1fr) }
+}
+@media(max-width:850px) {
+  .bar { flex-wrap:wrap; height:auto !important; padding-block:8px 6px; gap:6px }
+  .bar .brand { font-size:18px; gap:6px }
+  .brand svg { width:27px; height:27px }
+  .page-nav { order:3; justify-content:center; width:100%; gap:6px; padding:2px }
+  .page-nav a { flex:1; justify-content:center; padding:6px 4px }
+  .bar .line { flex-wrap:nowrap; width:auto; max-width:100%; margin-left:auto }
+  #chatPage { grid-template-columns:minmax(0,1fr) }
+  #chatMenu,#chatPlus { display:flex }
+  .chat-top { padding:6px 10px; min-height:43px }
+  #chatTitle { max-width:52% }
+  #chatSidebar { display:none; position:absolute; height:100%; top:0; left:0; z-index:3; width:min(83vw,280px) }
+  #chatPage.sidebar-open #chatSidebar { display:flex }
+  #chatPage.sidebar-open #chatShade { display:block; position:absolute; inset:0; border:0; border-radius:0; width:100%; height:100%; background:#0e233b44; z-index:2 }
+  #chatScroll { padding:0 15px; scrollbar-gutter:auto }
+  .chat-bottom { padding:8px 14px 10px }
+  #chatForm { padding:12px 12px 9px; border-radius:15px }
+  #chatWelcome { padding:12px 0 }
+  .chat-reply { margin-left:0 }
+  .turn-tools { margin-left:0 }
+}
+@media(max-width:600px) {
+  .bar .line { gap:3px }
+  .bar .lamp {display:none}
+  .bar #backend { max-width:42vw; font-size:12px; padding:6px 3px }
+  #quit { padding-inline:2px; font-size:12px }
+  #suggestions { gap:6px }
+  #suggestions button { padding:6px 10px; font-size:12px }
+  #chatWelcome p { font-size:13px; margin-bottom:15px }
+  .welcome-icon { width:44px; height:44px; margin-bottom:10px }
+  #chatUsage {display:none}
+}
+@media(max-width:410px) {
+  .bar .brand { font-size:15px }
+  .brand svg { width:22px; height:22px }
+  .bar #backend { max-width:38vw }
+}
