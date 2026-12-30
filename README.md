@@ -4,7 +4,7 @@ Windows 10/11 x64 离线课程练习工作台。支持 Qwen3.5-9B、Nanbeige4.2-
 
 **只需要两个入口**　首次安装双击 [Setup.cmd](Setup.cmd)，日常使用双击 [Start-CPU.cmd](Start-CPU.cmd)。Release 中的分卷由安装程序自动下载、合并并校验。
 
-[查看知识库](knowledge/) · [查看推理架构](src/) · [查看模型资源](https://github.com/23JKS/GPU-Study-Flow-CPU-R3/releases)
+[查看知识库](knowledge/) · [查看推理架构](src/) · [查看模型资源](https://github.com/23JKS/GPU-Study-Flow-CPU-R3/releases) · [V7 权重](https://github.com/23JKS/GPU-Study-Flow-CPU-R3/releases/tag/nanbeige-v7-q4)
 
 点击 **开始答题** 或按 **Ctrl + Enter**，同一次提交会显示答案与解析。原回答只有选项或数值时，工作台会自动调用当前本地模型解释，解析生成阶段保留已选答案。已有推导时直接展示。仅规则验算模式不会调用模型。
 
@@ -12,12 +12,12 @@ Windows 10/11 x64 离线课程练习工作台。支持 Qwen3.5-9B、Nanbeige4.2-
 
 1. 点“退出服务”，在原仓库目录运行 `git pull --ff-only`。原先已安装的模型和检索库会保留。
 2. 继续使用 V4 时可直接双击 **Start-CPU.cmd**。选择 V4，勾选“数值复核”，再点“开始答题”。
-3. 需要 V7 时，待 `nanbeige-v7-q4` 发布后，双击 **Setup.cmd** 并输入 **5**，程序会自动下载合并权重。若只看到 1–4，先确认已在原仓库成功更新并重新打开安装程序。
+3. 需要 V7 时，双击 **Setup.cmd** 并输入 **5**，程序会自动下载合并权重。若只看到 1–4，先确认已在原仓库成功更新并重新打开安装程序。
 4. 安装完成后可以断网。双击 **Start-CPU.cmd**，在右上角选择 **Nanbeige4.2-3B · V7**。
 
 ## 在笔记本上安装
 
-1. 安装 [Git for Windows](https://git-scm.com/download/win)，保留 Git Credential Manager 组件。首次联网安装时，用有权访问该仓库的 GitHub 账号登录。
+1. 安装 [Git for Windows](https://git-scm.com/download/win)。也可直接[下载仓库 ZIP](https://github.com/23JKS/GPU-Study-Flow-CPU-R3/archive/refs/heads/main.zip)，解压后跳到第 3 步。公开下载无需登录 GitHub。
 2. 在准备存放工作台的文件夹打开 PowerShell，运行下列命令。
 3. 安装新版 Nanbeige 请选择 **5**。安装程序会自动下载合并模型，并校验已有的运行库和检索资料。网络中断可以重新运行 Setup.cmd 续传。
 4. 安装结束，双击 **Start-CPU.cmd**，进入 [本机工作台](http://127.0.0.1:17689/)。安装后可以断网使用，关闭窗口前可点“退出服务”。
@@ -63,7 +63,7 @@ __global__ void write_index(int *out) {
 - 更新时先退出工作台，在仓库目录执行 git pull --ff-only，再按需执行 Setup.cmd。
 - 如果已持有完整 GGUF，可放进仓库的 .import 文件夹，也可以用 -ImportFrom 指定来源目录。导入支持查找该目录本身、models 及 models/embeddings。完全断网安装还需要已解压的运行库，或完整的 runtime-win-x64.zip。也可以把另一台电脑已安装好的整个工作台目录复制过来，直接运行 Start-CPU.cmd。
 - 仅需某个后端时可运行 .\Setup.cmd -Models Qwen、.\Setup.cmd -Models V4 或 .\Setup.cmd -Models V7。启动时可临时指定 .\Start-CPU.cmd --model qwen、.\Start-CPU.cmd --model v4 或 .\Start-CPU.cmd --model v7。
-- 首次安装遇到 Release 权限错误，请确认 Git Credential Manager 的账号有仓库访问权限。安装脚本只把凭据交给 GitHub API，下载重定向不携带登录凭据。不要将令牌写入脚本或提交到 Git。
+- 下载时请保持联网。安装器从 GitHub Release 逐卷下载并检查哈希。中断后重新选择相同选项即可接着下载，安装完成后可以断网。
 
 ## 在哪里找资料和代码
 
@@ -73,7 +73,7 @@ __global__ void write_index(int *out) {
 | [src/](src/) | 工作台页面、模型后端、推理路由、计算工具和 RAG |
 | [deploy/](deploy/) | 下载与安装逻辑、权重和运行库的校验清单 |
 
-生成模型使用 4,096 token 上下文、Q4_K_M 量化。两种模型共用 Qwen3-Embedding-0.6B 和本地知识库。推理只在 CPU 上运行。权重与运行库单独保存在 GitHub Release，不跟随 Git 克隆。仓库不包含历年试卷、评分答案、训练集或个人登录信息。
+生成模型使用 4,096 token 上下文、Q4_K_M 量化。所有生成模型共用 Qwen3-Embedding-0.6B 和本地知识库。推理只在 CPU 上运行。权重与运行库单独保存在 GitHub Release，不跟随 Git 克隆。仓库不包含历年试卷、评分答案、训练集或个人登录信息。
 
 ## 来源与许可
 

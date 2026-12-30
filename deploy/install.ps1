@@ -20,76 +20,28 @@ $Client = [Net.Http.HttpClient]::new($httpHandler)
 $Client.Timeout = [timespan]::FromMinutes(10)
 $Client.MaxResponseContentBufferSize = 85MB
 $Client.DefaultRequestHeaders.UserAgent.ParseAdd('GPU-Study-Flow-R3/1')
-$script:Auth = $null
-function Get-ReleaseAuth {
-    if ($script:Auth) { return $script:Auth }
-    if ($Offline) { throw 'Offline mode: local files missing. Choose the correct import folder.' }
-    if (!(Get-Command git.exe -ErrorAction SilentlyContinue)) { throw 'Please install Git for Windows with Git Credential Manager.' }
-    $request = 'protocol=https' + [char]10 + 'host=github.com' + [char]10 + 'username=23JKS' + [char]10 + [char]10
-    $pair = $request | git.exe credential fill
-    if ($LASTEXITCODE -ne 0) { throw 'GitHub login failed. Check Git Credential Manager and your private repository access.' }
-    foreach ($line in $pair) {
-        if ($line.StartsWith('password=')) {
-            $script:Auth = [Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer',$line.Substring(9))
-        }
+
+function Get-ReleasePart([string]$Tag,[string]$Name) {
+    if ($Offline) { throw 'Offline mode: missing local file.' }
+    if ($Tag -notmatch '^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,126}$' -or
+        $Name -notmatch '^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,254}$') {
+        throw 'Invalid release file or tag.'
     }
-    if (!$script:Auth) { throw 'No GitHub credential. Sign in using Git Credential Manager.' }
-    return $script:Auth
-}
-function Get-GitHubResponse([string]$Path,[string]$Accept) {
-    if (!$Path.StartsWith("/repos/$Repo/releases/")) { throw 'Unrecognized API path' }
-    $uri = [uri]("https://api.github.com" + $Path)
+    $uri = [uri]"https://github.com/$Repo/releases/download/$Tag/$Name"
     for ($hop=0; $hop -lt 5; $hop++) {
-        $req = [Net.Http.HttpRequestMessage]::new([Net.Http.HttpMethod]::Get,$uri)
-        try {
-            if ($hop -eq 0) { $req.Headers.Authorization = Get-ReleaseAuth }
-            $req.Headers.Accept.ParseAdd($Accept)
-            $response = $Client.SendAsync($req).GetAwaiter().GetResult()
-        } finally { $req.Dispose() }
+        $response = $Client.GetAsync($uri).GetAwaiter().GetResult()
+        if ([int]$response.StatusCode -eq 200) { return $response }
         $code = [int]$response.StatusCode
-        if ($code -eq 200) { return $response }
         $next = $response.Headers.Location
         $response.Dispose()
-        if (($code -notin @(301,302,303,307,308)) -or !$next) { throw "GitHub HTTP $code. Check Release access." }
+        if (($code -notin @(301,302,303,307,308)) -or !$next) { throw "Release download failed (HTTP $code)." }
         $uri = [uri]::new($uri,$next)
-        if ($uri.Scheme -ne 'https' -or $uri.Host -notmatch '(^|\.)(githubusercontent\.com|github\.com)$') { throw 'Unexpected asset host.' }
-    }
-    throw 'Too many GitHub redirects'
-}
-function Get-Assets($Index) {
-    if ($Index.repo -ne $Repo) { throw 'Unexpected release owner' }
-    # Old manifests pin a release ID. A new version can be packaged by tag
-    # before GitHub assigns its ID. All part hashes are still checked locally.
-    $releaseId = 0L
-    if ($Index.PSObject.Properties['release']) { $releaseId = [long]$Index.release }
-    if ($releaseId -le 0 -and $Index.tag -notmatch '^[A-Za-z0-9_-][A-Za-z0-9_.-]{0,126}$') {
-        throw 'Invalid release tag.'
-    }
-    for ($attempt=0; $attempt -lt 5; $attempt++) {
-        try {
-            if ($releaseId -le 0) {
-                $response = Get-GitHubResponse "/repos/$Repo/releases/tags/$($Index.tag)" 'application/vnd.github+json'
-                try { $releaseInfo = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json }
-                finally { $response.Dispose() }
-                if ($releaseInfo.tag_name -cne $Index.tag -or $releaseInfo.draft -or [long]$releaseInfo.id -le 0) {
-                    throw 'Release tag is not available.'
-                }
-                $releaseId = [long]$releaseInfo.id
-            }
-            $path = "/repos/$Repo/releases/$releaseId/assets?per_page=100"
-            $response = Get-GitHubResponse $path 'application/vnd.github+json'
-            try { $assets = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult() | ConvertFrom-Json }
-            finally { $response.Dispose() }
-            $map = @{}
-            foreach ($asset in $assets) {
-                if ($asset.state -eq 'uploaded') { $map[$asset.name] = $asset.id }
-            }
-            return $map
-        } catch {
-            if ($Offline -or $attempt -eq 4) { throw 'Cannot list Release files. Check the version, GitHub login and connection.' }
-            Start-Sleep -Seconds (3+3*$attempt)
+        if ($uri.Scheme -ne 'https' -or !$uri.IsDefaultPort -or $uri.UserInfo -or
+            $uri.Host -notmatch '(^|\.)(githubusercontent\.com|github\.com)$') {
+            throw 'Unexpected release redirect.'
         }
     }
+    throw 'Too many release redirects.'
 }
 function Get-ByteHash([byte[]]$Bytes) {
     $alg = [Security.Cryptography.SHA256]::Create()
@@ -107,6 +59,7 @@ function Confirm-File([string]$File,$Index) {
 }
 function Install-Artifact([string]$Name,[string]$Folder) {
     $index = Get-Content -LiteralPath "deploy\manifests\$Name-parts.json" -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($index.repo -cne $Repo) { throw 'Unexpected release repository.' }
     if ([IO.Path]::GetFileName($index.name) -ne $index.name) { throw 'Invalid artifact name' }
     [void][IO.Directory]::CreateDirectory($Folder)
     $target = Join-Path $Folder $index.name
@@ -129,7 +82,6 @@ function Install-Artifact([string]$Name,[string]$Folder) {
             break
         }
     }
-    $assets=$null
     $fp=[IO.File]::Open($temp,[IO.FileMode]::OpenOrCreate,[IO.FileAccess]::ReadWrite,[IO.FileShare]::None)
     try {
         $n=0
@@ -152,13 +104,10 @@ function Install-Artifact([string]$Name,[string]$Folder) {
             $fp.SetLength($offset)
             $fp.Position=$offset
             if ($Offline) { throw "Missing offline file: $($index.name). Copy it to .import or specify -ImportFrom." }
-            if ($null -eq $assets) { $assets=Get-Assets $index }
-            $id=$assets[$piece.name]
-            if (!$id) { throw "Release file not ready: $($piece.name). Retry later." }
             for ($try=1; $try -le 6; $try++) {
                 try {
                     Write-Host "GET $label"
-                    $resp=Get-GitHubResponse "/repos/$Repo/releases/assets/$id" 'application/octet-stream'
+                    $resp=Get-ReleasePart $index.tag $piece.name
                     try { $buf=$resp.Content.ReadAsByteArrayAsync().GetAwaiter().GetResult() }
                     finally { $resp.Dispose() }
                     if ($buf.Length -ne $size -or (Get-ByteHash $buf) -ne $piece.sha256) { throw 'Chunk checksum mismatch' }
@@ -197,7 +146,7 @@ function Install-Runtime {
     $zip=[IO.Compression.ZipFile]::OpenRead($file)
     try {
         foreach ($entry in $zip.Entries) {
-            # The private Git checkout already contains the original byte-for-byte knowledge snapshot.
+            # The Git checkout already contains the original byte-for-byte knowledge snapshot.
             if ($entry.FullName -match '^(data|workbench/enhanced)/') {continue}
             $to=[IO.Path]::GetFullPath([IO.Path]::Combine($Root,$entry.FullName))
             if (!$to.StartsWith($Root+'\',[StringComparison]::OrdinalIgnoreCase) -or $entry.FullName -notmatch '^(python/|models/runtime/)') {throw 'Invalid archive entry.'}
@@ -232,7 +181,6 @@ try {
         else { Write-Host 'Ready. Start the offline workbench using Start-CPU.cmd.' }
     }
 } finally {
-    $script:Auth=$null
     $Client.Dispose()
     $httpHandler.Dispose()
 }
