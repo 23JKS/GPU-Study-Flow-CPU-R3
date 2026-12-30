@@ -19,7 +19,7 @@ def independent(cpu,job,d):
     raw,status=run(cpu,job,msg,adaptive.grammar(d['p']),24,role='answer')
     return raw if status=='done' else ''
 
-def reason_first(cpu,job,d,ctx='',evidence=''):
+def reason_first(cpu,job,d,ctx='',evidence='',role='verification'):
     rule=adaptive.grammar(d['p'])
     if not rule:return '', ''
     # A brief, public solution, followed by a machine-readable selection.
@@ -30,7 +30,7 @@ def reason_first(cpu,job,d,ctx='',evidence=''):
     msg=[dict(role='system',content='你是 GPU 架构与编程助教。以题设为准。先用一两句话写关键依据，计算时列出必要算式。然后另起一行写“答案：”和选项字母，多个字母按升序连写。'),
          dict(role='user',content=(('参考资料\n'+context+'\n')if context else '')+d['shared']+'\n'+d['q']+'\n'+what)]
     g=r'root ::= [^\n\r ] [^\n\r]{1,145} "\n答案：" pick'+'\n'+rule.replace('root ::=','pick ::=')
-    raw,status=run(cpu,job,msg,g,315,'解析：')
+    raw,status=run(cpu,job,msg,g,315,'解析：',role=role)
     proof,_,pick=raw.partition('\n答案：')
     return pick if status=='done'else '',proof.removeprefix('解析：').strip()
 

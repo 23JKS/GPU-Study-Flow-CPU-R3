@@ -396,7 +396,12 @@ function event(e) {
     let label = { limit: '已截断 · 上下文已满', interrupted: '回答中断', review: '待核对', done: '完成' }[
       r.status
     ];
-    finish(r.route === '人工修订' ? label + ' · 人工修订' : label, r.status !== 'done');
+    if (r.status === 'done' && r.decision) {
+      if (r.decision.uncertain) label = '已保留候选答案 · 需人工核对';
+      else if (r.decision.method === 'agree') label = '完成 · 两次作答一致';
+      else label = r.decision.changed ? '完成 · 仲裁后改选' : '完成 · 仲裁支持初答';
+    }
+    finish(r.route === '人工修订' ? label + ' · 人工修订' : label, r.status !== 'done' || !!r.decision?.uncertain);
     const head = [r.pick ? '选 ' + r.pick : '', r.value].filter(Boolean).join('　');
     $('verdict').hidden = !head;
     $('verdict').textContent = head;

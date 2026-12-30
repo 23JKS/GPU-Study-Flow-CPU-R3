@@ -17,7 +17,8 @@ def choose(job,d,ctx,hint,policy):
     p=d['p']
     vals=nr.targets(d) if not domain.cann(d['stem']) else None
     numeric=bool(vals) or getattr(job,'r2_mode',None) in ('scalar','math') or (not getattr(job,'r2_mode',None) and adaptive.classify(d).task=='choice')
-    if vals and policy['expression']:
+    single_pass=getattr(job,'single_choice_pass',False)
+    if vals and policy['expression'] and not single_pass:
         value,expr=qr.predict_expr(job,d)
         pick=nr.bind(vals,value)
         if pick:
@@ -34,10 +35,12 @@ def choose(job,d,ctx,hint,policy):
             raw,status=qr.infer(job,instr,qr.question(d),ctx,384,hint)
         else:
             instr='先算出题目所求的量，写简短算式并对照选项，不复述题目。最多用五行。最后另起一行写“最终答案”及一个选项字母，不附数值。'
-            raw,status=qr.infer(job,instr,qr.question(d),'',288,hint)
+            raw,status=qr.infer(job,instr,qr.question(d),'',416 if single_pass else 288,hint)
         letter=extract(raw,d)
         if letter and status=='done':
             return flow.outcome(letter,raw,'Qwen · 逐项判断' if p['multiple'] else 'Qwen · 计算核对')
+        if single_pass:
+            return flow.outcome('',raw,'Qwen · 首答未完成',status=status if status!='done' else 'review')
         probe(job)
         agent.record(job,'fallback','重新提取选项','未能识别完整选项，按原题和草稿重新核算。',False)
         ctx=(hint+'\n以下为未核对的草稿，可能有误，请独立核算。\n'+raw[:600])[:820]
@@ -45,7 +48,7 @@ def choose(job,d,ctx,hint,policy):
         ctx=(hint+'\n'+ctx)[:900]
     pick,raw,status=qr.direct(job,d,ctx)
     if not pick:pick=extract(raw,d)
-    if not pick or status!='done':
+    if not single_pass and (not pick or status!='done'):
         probe(job)
         pick,raw,status=r2.constrained(qr.cpu,job,d,ctx[:750])
     return flow.outcome(pick,raw,'Qwen · 选项直答',status=status if pick else 'review')

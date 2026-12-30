@@ -343,6 +343,7 @@ def run(data, job):
         if data.get("workflow") == "calculate" or simulate:
             job.manual_calculation = True
             return r3_review.calculate(job, d, simulate)
+    two_reads = nb and mode == "model" and bool(p) and route != "tools"
     card = et.match(stem, sh)
     direct = base = sheet = None
     rounding = r"截断取|向[上下](?:舍入|取整)|有效数字|不舍入"
@@ -352,7 +353,7 @@ def run(data, job):
         or re.search(r"(?:结果|最终|答案).{0,8}(?:" + rounding + ")", stem + "\n" + sh)
     )
     bad_unit = False
-    if p and card and safe_number(d):
+    if not two_reads and p and card and safe_number(d):
         base, sheet = tools.calculate(card["id"], stem, d["material"])
         if isinstance(base, tools.Evidence) and base.unit not in ("mask", "roofline"):
             bad_unit = not normalize_data({"unit": base.unit}, d)
@@ -389,7 +390,7 @@ def run(data, job):
     ev = rule = None
     numeric = safe_number(d)
     propositions = p and p["multiple"] and not p["selectFalse"]
-    if not direct and (numeric or propositions):
+    if not two_reads and not direct and (numeric or propositions):
         if numeric:
             rule = kernel_tools.solve(stem, sh) if "__global__" in sh else math_tools.solve(stem, sh)
         else:
@@ -449,7 +450,10 @@ def run(data, job):
         stem=stem,
         shared=sh,
     )
-    job.phase(6, method)
+    job.phase(6, "初答与独立复核" if two_reads else method)
+    if two_reads:
+        import direct_review
+        return direct_review.solve(job, d, notes)
     if nb and route == "notes":
         return nb_agent.solve(job, d, notes, notes_only=True)
 
@@ -540,7 +544,8 @@ def local_answer(data, job):
                 job.original_decision = dict(pick=result["pick"], status=result["status"],
                     route=result["route"], seconds=round(time.monotonic()-job.started, 2))
                 result = r3_review.review(job, d, result)
-            result = explanation.complete(job, d, result)
+            if "decision" not in result:
+                result = explanation.complete(job, d, result)
             job.check()
         fields = {"proof": result["proof"]}
         if d["p"]:
