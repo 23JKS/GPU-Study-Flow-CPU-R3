@@ -139,7 +139,9 @@ def get(cpu,job,d):
                 obs=Observation('cuda',program_check.check(text,cancel=job.check))
             else:
                 metric=callable_tools.run(call)
-                obs=Observation(metric.tool,metric.proof,metric,bound(call,text))
+                converted=measurement.byte_conversion(metric,d['stem'])
+                proof=metric.proof+('\n单位换算：'+converted+'。' if converted else '')
+                obs=Observation(metric.tool,proof,metric,bound(call,text))
     except (ValueError,ArithmeticError,IndexError,TypeError,KeyError,SyntaxError,RecursionError)as exc:
         msg=str(exc)[:120] if isinstance(exc,ValueError)else '参数范围、括号或数据类型不合要求。'
         events.record(job,'tool_error','独立求值未通过检查',msg,False)

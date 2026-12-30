@@ -79,6 +79,17 @@ def prepare(raw, shared="", defaults=True):
         raise ValueError("存在过长数字，请复核 OCR 文本。")
     clean = clean_options(raw.strip())
     p = search.parse(clean)
+    # Markdown hard breaks can survive pasting as a trailing slash or a
+    # slash-only line. Limit cleanup to numeric choices and the stem boundary.
+    if p and re.search(r"\\[ \t]*\r?\n", clean):
+        def trim_break(text):
+            return re.sub(r"(?:\\[ \t]*(?:\r?\n[ \t]*)?)+\Z", "", text).rstrip()
+        trimmed = [trim_break(opt["text"]) for opt in p["options"]]
+        if all(re.fullmatch(r"[+−-]?\d+(?:\.\d+)?\s*(?:[a-zA-Z%]+|字节)?", t) for t in trimmed):
+            for opt, text in zip(p["options"], trimmed):
+                opt["text"] = text
+            p["stem"] = trim_break(p["stem"])
+            clean = p["stem"] + options(p)
     stem = p["stem"] if p else clean
     block, stem = course_checks.separate_material(stem)
     shared = "\n".join(v for v in [shared.strip(), block] if v)

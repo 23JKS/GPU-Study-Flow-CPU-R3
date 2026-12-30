@@ -73,16 +73,44 @@ def parse(text,unit='',suffix=''):
     if tag and unit and COUNTS[tag] not in ('',unit):return None
     return v
 
+_BYTE_LABELS = {s.lower():s for s in ('B','KiB','MiB','GiB','TiB','KB','MB','GB','TB')}
+
+def requested_bytes(goal):
+    """Read the requested output unit, not an input capacity quoted in the exercise."""
+    hints = re.findall(
+        r'(?:以|单位(?:为|是|[:=])?|按|多少|几|\()'
+        r'([kmgt]i?b|bytes?|b|字节)(?![a-z0-9/])', norm(goal))
+    tags = {'b' if t in ('byte','bytes','字节') else t for t in hints}
+    return next(iter(tags)) if len(tags)==1 else ''
+
+def byte_conversion(result,goal):
+    """Return an exact conversion for an explicit storage unit."""
+    if result.unit!='bytes':return ''
+    tag=requested_bytes(goal)
+    if not tag or UNITS[tag]==1:return ''
+    scale=UNITS[tag]
+    value=Fraction(result.value,scale)
+    # Integer byte counts divided by these unit factors terminate in base 10.
+    with localcontext() as ctx:
+        ctx.prec=80
+        text=format(Decimal(value.numerator)/value.denominator,'f')
+        if Fraction(text)!=value:text=str(value)
+    return f'{result.display()} ÷ {scale} = {text} {_BYTE_LABELS[tag]}'
+
+def byte_choice(result,question):
+    # Only a single primary byte quantity may use this path. The value of
+    # a submetric alone cannot establish which quantity was requested.
+    if not result or result.unit!='bytes' or result.metrics:return ''
+    if not requested_bytes(question['stem']):return ''
+    return match(result,question['p'],goal=question['stem'])
+
 def match(result,p,precision=None,goal=''):
     if not p or p['multiple']or p['selectFalse']:return ''
     if re.search('不正确|错误的是|不符合|不能|除外|不可能|最接近|错误选项|except|incorrect',goal,re.I):return ''
     unit=result.unit
     val=parse(result.value,'mask')if unit=='mask'else result.value
     if val is None:return ''
-    suffix=''
-    if unit=='bytes':
-        hint=re.search(r'(?:以|单位(?:为|是)?|按|多少|\()([kmgt]?i?b|字节)(?:计|表示|为单位|\)|$|共享|显存|内存)',norm(goal))
-        if hint:suffix=hint[1]
+    suffix=requested_bytes(goal) if unit=='bytes' else ''
     seen=[]
     for opt in p['options']:
         s=norm(opt['text'])
@@ -111,5 +139,7 @@ def correspondences(result,question):
     for title,value,unit in fields:
         t=Result(result.tool,value,unit,'')
         letter=match(t,p,question.get('precision'),question['stem'])
-        if letter:hints.append(f'{title} {t.display()} 与 {letter} 的数值等价')
+        if letter:
+            amount=byte_conversion(t,question['stem']) or t.display()
+            hints.append(f'{title} {amount} 与 {letter} 的数值等价')
     return '；'.join(hints)

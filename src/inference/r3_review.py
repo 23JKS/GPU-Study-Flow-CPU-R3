@@ -1,6 +1,6 @@
 """Optional second reading of a parsed question. No persistent state or answer keys."""
 import re
-import adaptive, nb_v4, numeric_reader, flow
+import adaptive, nb_v4, numeric_reader, flow, measurement
 
 def run(cpu,job,messages,grammar,cap,prefix='',role='verification'):
     changed={'cpu_grammar':grammar,'cpu_cap':cap,'answer_prefix':prefix}
@@ -52,6 +52,16 @@ def corroborate(cpu,job,d,obs):
     matches=set(re.findall(r'与 ([A-H]) 的数值等价',hints))
     if len(matches)!=1:return ''
     log.record(job,'units','单位与数值核对',hints)
+    exact=measurement.byte_choice(obs.metric,d)
+    if exact:
+        # The model checks the interpretation and operands. Exact unit conversion
+        # and option lookup are deterministic and cannot be changed by re-decoding.
+        msg=[dict(role='system',content='请核对计算方法、所求量和代入参数。核算记录已完成精确单位换算和选项匹配。若方法与题意一致，输出“通过”。若条件不符或信息不足，输出“存疑”。'),
+             dict(role='user',content=d['shared']+'\n'+d['q']+'\n核算记录\n'+obs.proof+'\n'+hints)]
+        verdict,status=run(cpu,job,msg,'root ::= "通过" | "存疑"',12)
+        ok=status=='done' and verdict=='通过'
+        log.record(job,'verification','模型核对用量和单位','已确认计算条件和选项。' if ok else '模型未确认计算条件，请核对参数。',ok)
+        return exact if ok else ''
     chosen=checked_option(cpu,job,d,obs.proof+'\n'+hints)
     if chosen not in matches:
         log.record(job,'abstain','求值和模型判断不一致','保留首次判断，建议复核参数和目标量。',False)
@@ -111,6 +121,10 @@ def calculate(job,d,simulate=False):
         pick=corroborate(cpu,job,d,obs)
         if pick:
             return flow.outcome(pick,obs.proof,'计算题 · 模型核对 '+obs.name)
+        candidate=measurement.byte_choice(obs.metric,d)
+        if candidate:
+            msg=obs.proof+f'\n按换算结果对应选项 {candidate}，模型未确认计算条件，请复核。'
+            return flow.outcome('',msg,'计算题 · 用量待核对',status='review')
         pick,proof=reason_first(cpu,job,d,'',obs.proof)
         if not pick:
             pick=independent(cpu,job,d)

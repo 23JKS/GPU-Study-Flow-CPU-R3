@@ -56,6 +56,47 @@ class Review(unittest.TestCase):
             self.assertIn('A. '+nums[0],str(self.calls[1]))
         self.assertEqual(first[0],first[1])
 
+    def test_storage_units_and_reordered_choices(self):
+        # The same byte count is given different labels and different display units.
+        for unit,opts,letter in [('KiB',['1.5','2','4'],'A'),('KiB',['4','2','1.5'],'C'),
+                                ('KB',['1','1.536','1.5'],'B'),('B',['1536','1','2'],'A')]:
+            with self.subTest(unit=unit,letter=letter):
+                self.calls=[]
+                job=rt.Job(lambda _:None)
+                stem=f'连续存储 3 份 128 个 float 的数组共需多少 {unit}？'
+                text=stem+'\\\n\\\n'+'\\\n\\\n'.join(chr(65+i)+'. '+n for i,n in enumerate(opts))
+                with self.run_cpu(['A 内存容量(元素字节数=4,缓冲份数=3,各数组形状列表=[[128]])','通过']),patch.object(tool_planner,'shortlist',return_value=['array']):
+                    answer=flow.answer(dict(q=text,workflow='calculate'),job)
+                self.assertEqual([opt['text']for opt in job.parsed['p']['options']],opts)
+                self.assertEqual(job.parsed['stem'],stem.replace('？','?'))
+                self.assertEqual(answer['pick'],letter)
+                self.assertEqual(answer['status'],'done')
+                self.assertIn(opts[ord(letter)-65]+' '+unit,answer['proof'])
+                self.assertEqual(len(self.calls),2)
+                self.assertNotIn('B. ',str(self.calls[0]))
+                self.assertIn('B. '+opts[1],str(self.calls[1]))
+
+    def test_unconfirmed_capacity_does_not_reselect(self):
+        q='缓冲区 32 个 float，每个 4 字节，需要多少 KiB？\nA. 1\nB. 0.125\nC. 2'
+        with self.run_cpu(['A 字节表达式(算式=32*4)','存疑']),patch.object(tool_planner,'shortlist',return_value=['bytes']):
+            answer=flow.answer(dict(q=q,workflow='calculate'),self.job)
+        self.assertEqual(len(self.calls),2)
+        self.assertEqual((answer['status'],answer['pick']),('review',''))
+        self.assertIn('0.125 KiB',answer['proof'])
+        self.assertIn('选项 B',answer['proof'])
+
+    def test_storage_binding_requires_unambiguous_target(self):
+        import measurement
+        result=callable_tools.run('bytes(4*512)')
+        for q in ['需要多少KiB？\nA. 2\nB. 2048 B\nC. 3',
+                  '【多选】需要多少KiB？\nA. 2\nB. 3\nC. 4',
+                  '下列错误的是？单位为KiB。\nA. 2\nB. 3\nC. 4',
+                  '最接近多少KiB？\nA. 2\nB. 3\nC. 4',
+                  '给定 12 KiB 容量，线程有多少？\nA. 2\nB. 3\nC. 4']:
+            self.assertFalse(measurement.byte_choice(result,flow.prepare(q)))
+        code='#define NEXT(x) \\\n   ((x)+1)\n'
+        self.assertIn(code,flow.prepare(code+'数量为多少？\nA. 2\nB. 3\nC. 4')['q'])
+
     def test_model_disagrees(self):
         d=flow.prepare('【单选】8 的一半是？\nA. 4\nB. 2\nC. 3')
         obs=independent_tools.Observation('calc','8 / 2',callable_tools.run('calc(8/2)'))
